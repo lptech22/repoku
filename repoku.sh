@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.13 by LP Tech
-VERSI="v1.13"
+# RepoKu v1.15 by LP Tech
+VERSI="v1.15"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -147,19 +147,40 @@ kirim() {  # pesan commit
   jeda
 }
 
-pilih_sumber() {  # hasil di SUMBER
-  local di="$HOME" p
+pilih_sumber() {  # hasil di array SUMBER
+  local di="$HOME" p banyak f n teks lebar isi ITEM LABEL TAMPIL POS
   [ -d "$HOME/storage/shared" ] && di="$HOME/storage/shared"
   while true; do
     kepala
-    p=$( { echo "✕ Batal"; echo "[Upload folder ini]"; echo "../"; ls -1p "$di" 2>/dev/null; } |
-      gum choose --height 14 --header "$di") || return 1
+    lebar=$(stty size 2>/dev/null </dev/tty | cut -d' ' -f2)
+    [[ $lebar =~ ^[1-9][0-9]*$ ]] || lebar=40
+    ITEM=("✕ Batal" "[Upload folder ini]" "[Pilih beberapa file]" "../")
+    LABEL=("${ITEM[@]}"); TAMPIL=("${ITEM[@]}")
+    isi=$(ls -1p "$di" 2>/dev/null | sort -f)
+    while IFS= read -r n; do  # folder dulu, lalu file
+      [ -n "$n" ] || continue
+      teks=$n
+      ((${#teks} > lebar - 3)) && teks="${n:0:lebar/2}…${n: -(lebar - lebar/2 - 4)}"
+      ITEM+=("$n"); LABEL+=("$teks")
+      [[ $n == */ ]] && teks=$'\e[1;38;5;39m'$teks$'\e[0m'
+      TAMPIL+=("$teks")
+    done < <(grep '/$' <<<"$isi"; grep -v '/$' <<<"$isi")
+    pilih_isi "$di" || return 1
+    p=${ITEM[POS]}
     case "$p" in
       "✕ Batal") return 1 ;;
-      "[Upload folder ini]") SUMBER="$di"; return 0 ;;
+      "[Upload folder ini]") SUMBER=("$di"); return 0 ;;
+      "[Pilih beberapa file]")
+        banyak=$(ls -1p "$di" 2>/dev/null | grep -v '/$')
+        [ -n "$banyak" ] || { info "Tidak ada file di folder ini"; jeda; continue; }
+        banyak=$(gum choose --no-limit --height 14 --header "Spasi: tandai, Enter: lanjut" <<<"$banyak") || continue
+        [ -n "$banyak" ] || continue
+        SUMBER=()
+        while IFS= read -r f; do SUMBER+=("$di/$f"); done <<<"$banyak"
+        return 0 ;;
       "../") di=$(dirname "$di") ;;
       */) di="$di/${p%/}" ;;
-      *) SUMBER="$di/$p"; return 0 ;;
+      *) SUMBER=("$di/$p"); return 0 ;;
     esac
   done
 }
@@ -173,28 +194,34 @@ daftar_timpa() {  # sumber, folder tujuan
   done
 }
 
+semua_timpa() {  # folder tujuan
+  local s
+  for s in "${SUMBER[@]}"; do daftar_timpa "$s" "$1"; done
+}
+
 upload() {
-  local tujuan
+  local tujuan nama
   pilih_sumber || return
   siap_repo "$1" || return
   tujuan=$( { echo "/ (utama)"; cd "$DIR" && find . -mindepth 1 -name .git -prune -o -type d -print | sed 's|^\./||' | sort; } |
     gum choose --height 12 --header "Simpan ke folder") || return
   [ "$tujuan" = "/ (utama)" ] && tujuan="."
-  if [ -n "$(muat "Memeriksa ukuran..." find "$SUMBER" -type f -size +100M 2>/dev/null | head -n1)" ]; then
+  if [ -n "$(muat "Memeriksa ukuran..." find "${SUMBER[@]}" -type f -size +100M 2>/dev/null | head -n1)" ]; then
     gagal "Ada file lebih dari 100 MB"; jeda; return
   fi
   local tanya="Upload" lama
-  lama=$(muat "Memeriksa file..." daftar_timpa "$SUMBER" "$DIR/$tujuan")
+  lama=$(muat "Memeriksa file..." semua_timpa "$DIR/$tujuan")
   if [ -n "$lama" ]; then
     info "$(echo "$lama" | wc -l) file akan tertimpa:"
     echo "$lama" | head -n 8
     tanya="Timpa dan upload"
   fi
-  gum confirm "$tanya $(basename "$SUMBER")?" --affirmative "Ya" --negative "Tidak" || return
-  muat "Menyalin file..." cp -r "$SUMBER" "$DIR/$tujuan/" || { gagal "Gagal menyalin"; jeda; return; }
+  if ((${#SUMBER[@]} > 1)); then nama="${#SUMBER[@]} file"; else nama=$(basename "${SUMBER[0]}"); fi
+  gum confirm "$tanya $nama?" --affirmative "Ya" --negative "Tidak" || return
+  muat "Menyalin file..." cp -r "${SUMBER[@]}" "$DIR/$tujuan/" || { gagal "Gagal menyalin"; jeda; return; }
   # buang .git bawaan folder yang diupload
   find "$DIR" -mindepth 2 -name .git -prune -exec rm -rf {} +
-  kirim "Upload $(basename "$SUMBER")"
+  kirim "Upload $nama"
 }
 
 buat_folder() {
