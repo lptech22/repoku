@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.33 by LP Tech
-VERSI="v1.33"
+# RepoKu v1.34 by LP Tech
+VERSI="v1.34"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -625,11 +625,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.3 -apple-system,s
 main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top) + 82px) 16px 120px}
 button,input,textarea{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer}
-h1{font-size:34px;margin:8px 0 14px;overflow-wrap:anywhere}
+#path{display:flex;flex-wrap:wrap;align-items:center;margin:0 4px 8px;font-size:14px;color:var(--sub)}
+#path button{padding:6px 2px;color:var(--blue);overflow-wrap:anywhere;text-align:left}#path b{color:var(--fg);overflow-wrap:anywhere;padding:6px 2px}#path span{padding:0 4px}
 .glass{background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 1px var(--edge),0 8px 30px #0002;border-radius:99px}
 header,footer{position:fixed;left:0;right:0;max-width:720px;margin:auto;padding:0 16px;display:flex;gap:10px;z-index:2}
 header{top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;max-width:696px;align-items:center;gap:4px;padding:8px;border-radius:99px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 1px var(--edge),0 8px 30px #0002}
-header .ic{width:42px;height:42px;border-radius:50%;background:#7878801f}
+header .ic{width:42px;height:42px;border-radius:50%;color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
 footer{bottom:calc(env(safe-area-inset-bottom) + 14px)}
 .ic{width:46px;height:46px;flex:none;display:grid;place-items:center;padding:0}
 [hidden]{display:none!important}
@@ -655,9 +656,10 @@ dialog::backdrop{transition:background .3s}@starting-style{dialog[open]::backdro
 dialog p{margin:8px 12px;text-align:center;color:var(--sub);font-size:14px;overflow-wrap:anywhere}
 dialog h2{margin:12px 12px 4px;text-align:center;font-size:18px;overflow-wrap:anywhere}
 dialog button,dialog input{display:block;width:100%;min-height:50px;padding:12px 18px;margin-top:8px;border-radius:99px;background:#7878802e}
-dialog .go{background:var(--blue);color:#fff}dialog .bad{color:var(--red)}
+dialog button{color:var(--blue);font-weight:600;background:color-mix(in srgb,var(--blue) 14%,transparent)}
+dialog .go{background:var(--blue);color:#fff}dialog .bad{background:var(--red);color:#fff}dialog .batal{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
 dialog.alert{margin:auto;max-width:320px;padding:14px}
-.pair{display:flex;gap:8px;margin-top:8px}.pair button{flex:1}.pair .bad{background:var(--red);color:#fff}
+.pair{display:flex;gap:8px;margin-top:8px}.pair button{flex:1}
 textarea{display:block;width:100%;height:55vh;padding:12px;border-radius:20px;background:var(--card);font:13px/1.5 ui-monospace,monospace;white-space:pre}
 #toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:3;width:max-content;max-width:90%}
 #toast{transition:opacity .25s,translate .3s}
@@ -668,7 +670,7 @@ button{transition:scale .18s,background-color .25s}button:active{scale:.93}
 .row{transition:background-color .2s,scale .18s}.row:active{scale:.98;background:var(--line)}
 .enter .row,.enter .empty{animation:in .4s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--n,0)*30ms)}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
-h1.enter,#count.enter{animation:in .35s backwards}
+#path.enter,#count.enter{animation:in .35s backwards}
 #reload.busy svg{animation:spin .8s linear infinite}
 .sk{height:62px;margin:8px;border-radius:18px;grid-column:1/-1;background:linear-gradient(100deg,#7878801c 30%,#78788040 50%,#7878801c 70%) 0/300% 100%;animation:shim 1.3s linear infinite}
 @keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
@@ -688,8 +690,8 @@ html:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
 dialog,textarea{overscroll-behavior:contain}dialog::backdrop{touch-action:none}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><button class="ic" id="back" aria-label="Kembali"></button><div id="akun"></div><button class="ic" id="reload" aria-label="Muat ulang"></button><button class="ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="ic" id="view" aria-label="Ganti tampilan"></button></header>
-<main><h1 id="title" hidden></h1><p id="count"></p><div id="list"></div></main>
+<header><div id="akun"></div><button class="ic" id="reload" aria-label="Muat ulang"></button><button class="ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="ic" id="view" aria-label="Ganti tampilan"></button></header>
+<main><nav id="path" aria-label="Jalur folder" hidden></nav><p id="count"></p><div id="list"></div></main>
 <footer><input class="glass" id="q" type="search" placeholder="Cari" aria-label="Cari"><button class="glass ic" id="add" aria-label="Tambah"></button></footer>
 <dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div><input type="file" id="up" multiple hidden><input type="file" id="updir" webkitdirectory hidden>
 <script>
@@ -717,13 +719,13 @@ function fileIcon(name){
   const isi=tanda.startsWith('<path')?'<g fill="#fff">'+tanda+'</g>':tanda?'<text x="19" y="26" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700" font-size="'+(tanda.length>3?7.5:tanda.length>2?9:11)+'">'+tanda.replace('>','&gt;')+'</text>':'<path stroke="#fff" stroke-width="2" d="M12 16h13M12 21h13M12 26h9"/>';
   return '<svg viewBox="0 0 38 34" aria-hidden="true"><path fill="'+warna+'" d="M9 1h14l8 8v21a3 3 0 01-3 3H9a3 3 0 01-3-3V4a3 3 0 013-3z"/><path fill="#fff" opacity=".45" d="M23 1l8 8h-6a2 2 0 01-2-2z"/>'+isi+'</svg>';
 }
-const PATH={back:'<path d="M15 5l-7 7 7 7"/>',reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
+const PATH={reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
 moon:'<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
 grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>',
 add:'<path d="M12 5v14M5 12h14"/>',more:'<path stroke-width="3.500" d="M5 12h.010M12 12h.010M19 12h.010"/>'};
 const icon=(e,n)=>e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+PATH[n]+'</svg>';
-for(const [id,n] of [['back','back'],['reload','reload'],['view','grid'],['add','add']])icon($(id),n);
+for(const [id,n] of [['reload','reload'],['view','grid'],['add','add']])icon($(id),n);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e};
 const toast=t=>{
   const e=$('toast'), wait=t.endsWith('…')||t.startsWith('Mengupload ');
@@ -737,9 +739,19 @@ async function api(p,method='GET',body,raw){
 }
 const enc=p=>p.split('/').map(encodeURIComponent).join('/'), base=()=>'repos/'+repo.full_name, cur=n=>path?path+'/'+n:n;
 const ref=()=>'?ref='+encodeURIComponent(repo.default_branch);
+function jalur(){  // Repo / nama-repo / folder; ketuk untuk naik
+  const N=$('path'); N.hidden=!repo; $('count').hidden=!!repo; N.replaceChildren(); if(!repo)return;
+  const r=repo, bagian=path?path.split('/'):[];
+  const semua=[['Repo',null,''],[r.name,r,''],...bagian.map((n,k)=>[n,r,bagian.slice(0,k+1).join('/')])];
+  semua.forEach(([nama,ke,p],k)=>{
+    if(k)N.append(el('span','/'));
+    if(k==semua.length-1)return N.append(el('b',nama));
+    const t=el('button',nama); t.onclick=()=>go(ke,p); N.append(t);
+  });
+}
 async function load(){
-  const at=[repo,path]; $('title').textContent=repo?path.split('/').pop()||repo.name:''; $('title').hidden=!repo;
-  $('back').hidden=!repo; $('q').value=''; items=[]; animate($('title')); draw('Memuat…');
+  const at=[repo,path]; jalur();
+  $('q').value=''; items=[]; animate($('path')); draw('Memuat…');
   try{
     let data=[];
     if(repo){try{data=await api(base()+'/contents/'+enc(path)+ref())}catch(e){if(e.status!=404||path)throw e}}
@@ -778,13 +790,12 @@ function count(shown){
   const q=$('q').value, c=(f)=>items.filter(f).length;
   if(q)return shown.length+' dari '+items.length+' cocok';
   if(!repo)return items.length+' repo, '+c(i=>i.private)+' privat, '+c(i=>!i.private)+' publik';
-  return c(i=>i.type=='dir')+' folder, '+c(i=>i.type!='dir')+' file';
 }
 function animate(node){node.classList.remove('enter');void node.offsetWidth;node.classList.add('enter')}
 function draw(msg,fresh){
   const L=$('list'), q=$('q').value.toLowerCase(), shown=items.filter(i=>i.name.toLowerCase().includes(q));
   L.className=grid?'grid':''; L.replaceChildren(); if(fresh)animate(L);
-  $('count').textContent=msg?'':count(shown); $('reload').classList.toggle('busy',msg=='Memuat…');
+  $('count').textContent=msg||repo?'':count(shown); $('reload').classList.toggle('busy',msg=='Memuat…');
   if(msg=='Memuat…'){for(let k=0;k<4;k++)L.append(el('div',0,'sk'));return}
   if(msg||!shown.length)return L.append(el('div',msg||(q?'Tidak ditemukan':'Kosong. Ketuk + untuk menambah.'),'empty'));
   let n=0;
@@ -807,9 +818,9 @@ function popup(cls,nodes){
   const d=$('dlg'); d.className='glass '+cls; d.replaceChildren(...nodes); if(!d.open)d.showModal();
 }
 function button(text,fn,cls){const b=el('button',text,cls);b.onclick=()=>{$('dlg').close();fn()};return b}
-const sheet=(title,list,...extra)=>popup('',[el('p',title),...extra,...list.map(a=>button(...a)),button('Batal',()=>{})]);
+const sheet=(title,list,...extra)=>popup('',[el('p',title),...extra,...list.map(a=>button(...a)),button('Batal',()=>{},'batal')]);
 function ask(title,msg,label,fn,cls='go',...extra){
-  const pair=el('div',0,'pair'); pair.append(button('Batal',()=>{}),button(label,fn,cls));
+  const pair=el('div',0,'pair'); pair.append(button('Batal',()=>{},'batal'),button(label,fn,cls));
   popup('alert',[el('h2',title),el('p',msg),...extra,pair]);
 }
 function field(value,hint){const n=el('input');n.value=value;n.placeholder=hint;n.autocapitalize='off';n.spellcheck=false;return n}
@@ -935,7 +946,6 @@ addEventListener('popstate',e=>{
   if(e.state?.base)toast('Sudah di halaman utama');
   repo=e.state?.repo||null; path=e.state?.path||''; load();
 });
-$('back').onclick=()=>history.back();
 $('reload').onclick=()=>load();
 $('view').onclick=()=>{grid=!grid;icon($('view'),grid?'list':'grid');draw()};
 $('q').oninput=()=>draw();
