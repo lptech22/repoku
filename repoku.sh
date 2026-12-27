@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.43 by LP Tech
-VERSI="v1.43"
+# RepoKu v1.44 by LP Tech
+VERSI="v1.44"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -674,7 +674,10 @@ html:has(#full:not([hidden])){overflow:hidden}
 .md{flex:1;min-height:0;width:100%;border:0;border-radius:20px;background:var(--card)}
 .riwayat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}.riwayat button{text-align:left;padding:12px 16px;border-radius:18px;background:var(--card);overflow-wrap:anywhere}.riwayat small{display:block;color:var(--sub)}
 .row.dipilih{background:color-mix(in srgb,var(--blue) 18%,transparent)}.row .centang{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line);margin-right:8px;display:grid;place-items:center;color:#fff;font-size:14px}.row.dipilih .centang{background:var(--blue);border-color:var(--blue)}
-#seleksi{display:flex;flex-direction:column;gap:8px}#seleksi[hidden]{display:none}#seleksi b{text-align:center;padding:0}#seleksi .bar:last-child button{flex:1}
+#seleksi{display:flex;flex-direction:column;gap:8px}#seleksi[hidden]{display:none}#seleksi .bar .tengah{flex:1}
+#seleksi .jumlah{align-self:center;padding:5px 14px;border-radius:99px;background:var(--card);box-shadow:0 2px 10px #0003;font-size:14px}
+.menu-pilih{align-self:flex-end;width:min(220px,100%);margin-right:max(0px,calc(50% - 348px));display:flex;flex-direction:column;background:var(--card);border-radius:18px;box-shadow:0 8px 30px #0005;overflow:hidden}
+.menu-pilih button{padding:14px 18px;text-align:left;color:var(--blue);font-weight:600}.menu-pilih button+button{border-top:.5px solid var(--line)}.menu-pilih .bad{color:var(--red)}
 #seleksi{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2}
 .kode.desktop textarea{touch-action:pan-x pan-y}
 .pop,.zoom{position:fixed;z-index:1;display:flex;background:var(--card);box-shadow:0 4px 18px #0005;border-radius:12px;overflow:hidden}
@@ -755,7 +758,7 @@ const PATH={simpan:'<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',desktop
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
 moon:'<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
 grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>',
-add:'<path d="M12 5v14M5 12h14"/>',more:'<path stroke-width="3.500" d="M5 12h.010M12 12h.010M19 12h.010"/>'};
+add:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',more:'<path stroke-width="3.500" d="M5 12h.010M12 12h.010M19 12h.010"/>'};
 const icon=(e,n)=>e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+PATH[n]+'</svg>';
 for(const [id,n] of [['reload','reload'],['view','grid'],['add','add']])icon($(id),n);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e};
@@ -782,13 +785,18 @@ function jalur(){  // Repo / nama-repo / folder; ketuk untuk naik
   });
 }
 let pilih=null;  // Set path saat mode pilih banyak
-function seleksi(){
+const menuPilih=()=>$('seleksi').querySelector('.menu-pilih');
+function seleksi(buka){  // buka: tampilkan dropdown menu
   const S=$('seleksi'); S.hidden=!pilih; document.querySelector('footer').hidden=!!pilih; if(!pilih)return S.replaceChildren();
-  const semua=items.length&&items.every(i=>pilih.has(i.path)), ada=fn=>()=>pilih.size?fn([...pilih]):toast('Belum ada yang dipilih');
-  S.replaceChildren(bar('atas',tombol('Batal',batalPilih,'batal'),el('b',pilih.size+' dipilih'),
-      tombol(semua?'Lepas semua':'Pilih semua',()=>{pilih=new Set(semua?[]:items.map(i=>i.path));seleksi();draw()})),
-    bar('atas',tombol('Unduh ZIP',ada(t=>zipPilihan(t,path.split('/').pop()||repo.name))),tombol('Pindah',ada(pilihTujuan)),tombol('Hapus',hapusPilihan,'bad')));
+  const semua=items.length&&items.every(i=>pilih.has(i.path)), ada=fn=>()=>{seleksi();pilih.size?fn([...pilih]):toast('Belum ada yang dipilih')};
+  const garis=ikon('menu','Menu',()=>seleksi(!menuPilih())); garis.setAttribute('aria-expanded',!!buka);
+  const menu=el('div',0,'menu-pilih');
+  menu.append(tombol('Unduh ZIP',ada(t=>zipPilihan(t,path.split('/').pop()||repo.name))),tombol('Pindah',ada(pilihTujuan)),tombol('Hapus',ada(hapusPilihan),'bad'));
+  S.replaceChildren(el('span',pilih.size+' dipilih','jumlah'),...(buka?[menu]:[]),
+    bar('atas',tombol('Batal',batalPilih,'batal'),
+      tombol(semua?'Lepas semua':'Pilih semua',()=>{pilih=new Set(semua?[]:items.map(i=>i.path));seleksi();draw()},'tengah'),garis));
 }
+addEventListener('pointerdown',e=>{if(menuPilih()&&!$('seleksi').contains(e.target))seleksi()},true);  // ketuk di luar menutup menu
 const batalPilih=()=>{pilih=null;seleksi();draw()};
 function hapusPilihan(){
   const t=[...pilih]; if(!t.length)return toast('Belum ada yang dipilih');
@@ -1330,7 +1338,7 @@ addEventListener('popstate',e=>{
     }
     const f=full; full=null; $('full').hidden=true; $('full').replaceChildren(); f.lalu?.(); return;
   }
-  if(pilih){history.pushState({repo,path},'');if($('dlg').open)$('dlg').close();else batalPilih();return}
+  if(pilih){history.pushState({repo,path},'');if($('dlg').open)$('dlg').close();else if(menuPilih())seleksi();else batalPilih();return}
   if($('dlg').open)$('dlg').close();
   if(e.state?.base)toast('Sudah di halaman utama');
   repo=e.state?.repo||null; path=e.state?.path||''; load();
