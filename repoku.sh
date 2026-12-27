@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.32 by LP Tech
-VERSI="v1.32"
+# RepoKu v1.33 by LP Tech
+VERSI="v1.33"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -628,7 +628,7 @@ button{cursor:pointer}
 h1{font-size:34px;margin:8px 0 14px;overflow-wrap:anywhere}
 .glass{background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 1px var(--edge),0 8px 30px #0002;border-radius:99px}
 header,footer{position:fixed;left:0;right:0;max-width:720px;margin:auto;padding:0 16px;display:flex;gap:10px;z-index:2}
-header{top:0;max-width:none;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 10px) max(12px,calc(50% - 348px)) 10px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border-bottom:.5px solid var(--line)}
+header{top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;max-width:696px;align-items:center;gap:4px;padding:8px;border-radius:99px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 1px var(--edge),0 8px 30px #0002}
 header .ic{width:42px;height:42px;border-radius:50%;background:#7878801f}
 footer{bottom:calc(env(safe-area-inset-bottom) + 14px)}
 .ic{width:46px;height:46px;flex:none;display:grid;place-items:center;padding:0}
