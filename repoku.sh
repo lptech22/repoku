@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.16 by LP Tech
-VERSI="v1.16"
+# RepoKu v1.17 by LP Tech
+VERSI="v1.17"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -148,7 +148,7 @@ kirim() {  # pesan commit
 }
 
 pilih_sumber() {  # hasil di array SUMBER
-  local di="$HOME" p n teks lebar isi layar i ITEM LABEL TAMPIL POS AWAL
+  local di="$HOME" p n teks lebar isi layar i ITEM LABEL TAMPIL POS AWAL BUKA
   local mode="" terakhir="" jumlah kuning=$'\e[1;38;5;220m' polos=$'\e[0m'
   local -A tandai=()
   [ -d "$HOME/storage/shared" ] && di="$HOME/storage/shared"
@@ -162,8 +162,9 @@ pilih_sumber() {  # hasil di array SUMBER
     if [ -n "$mode" ]; then
       jumlah=0
       for n in "${tandai[@]}"; do [ -n "$n" ] && ((jumlah++)); done
-      TAMPIL[2]=$kuning${ITEM[2]}$polos
-      ITEM+=("[Upload]"); LABEL+=("[Upload $jumlah file]"); TAMPIL+=("[Upload $jumlah file]")
+      LABEL[2]="${ITEM[2]}  (→ buka)"
+      TAMPIL[2]=$kuning${LABEL[2]}$polos
+      ITEM+=("[Upload]"); LABEL+=("[Upload $jumlah item]"); TAMPIL+=("[Upload $jumlah item]")
     fi
     ITEM+=("../"); LABEL+=("../"); TAMPIL+=("../")
     isi=$(ls -1p "$di" 2>/dev/null | sort -f)
@@ -173,14 +174,19 @@ pilih_sumber() {  # hasil di array SUMBER
       [ -n "${tandai[$n]}" ] && teks="✓ $n"
       ((${#teks} > lebar - 3)) && teks="${teks:0:lebar/2}…${teks: -(lebar - lebar/2 - 4)}"
       ITEM+=("$n"); LABEL+=("$teks")
-      if [[ $n == */ ]]; then teks=$'\e[1;38;5;39m'$teks$polos
-      elif [ -n "${tandai[$n]}" ]; then teks=$kuning$teks$polos; fi
+      if [ -n "${tandai[$n]}" ]; then teks=$kuning$teks$polos
+      elif [[ $n == */ ]]; then teks=$'\e[1;38;5;39m'$teks$polos; fi
       TAMPIL+=("$teks")
     done < <(grep '/$' <<<"$isi"; grep -v '/$' <<<"$isi")
     AWAL=0  # kursor tetap di pilihan sebelumnya
     for i in "${!ITEM[@]}"; do [ "${ITEM[i]}" = "$terakhir" ] && AWAL=$i; done
+    BUKA=""
     pilih_isi "$di" || return 1
     p=${ITEM[POS]}; terakhir=$p
+    if [ -n "$BUKA" ]; then  # panah kanan hanya untuk membuka folder
+      [[ $p == */ ]] && { di="$di/${p%/}"; tandai=(); }
+      continue
+    fi
     case "$p" in
       "✕ Batal") return 1 ;;
       "[Upload folder ini]") SUMBER=("$di"); return 0 ;;
@@ -188,13 +194,15 @@ pilih_sumber() {  # hasil di array SUMBER
         if [ -n "$mode" ]; then mode=""; tandai=(); else mode=1; fi ;;
       "[Upload]")
         SUMBER=()
-        for n in "${ITEM[@]}"; do [ -n "${tandai[$n]}" ] && SUMBER+=("$di/$n"); done
+        for n in "${ITEM[@]}"; do [ -n "${tandai[$n]}" ] && SUMBER+=("$di/${n%/}"); done
         [ ${#SUMBER[@]} -gt 0 ] && return 0
-        info "Belum ada file ditandai"; sleep 1 ;;
+        info "Belum ada yang ditandai"; sleep 1 ;;
       "../") di=$(dirname "$di"); tandai=() ;;
-      */) di="$di/${p%/}"; tandai=() ;;
       *)
-        [ -n "$mode" ] || { SUMBER=("$di/$p"); return 0; }
+        if [ -z "$mode" ]; then
+          [[ $p == */ ]] && { di="$di/${p%/}"; continue; }
+          SUMBER=("$di/$p"); return 0
+        fi
         if [ -n "${tandai[$p]}" ]; then tandai[$p]=""; else tandai[$p]=1; fi ;;
     esac
   done
@@ -231,7 +239,7 @@ upload() {
     echo "$lama" | head -n 8
     tanya="Timpa dan upload"
   fi
-  if ((${#SUMBER[@]} > 1)); then nama="${#SUMBER[@]} file"; else nama=$(basename "${SUMBER[0]}"); fi
+  if ((${#SUMBER[@]} > 1)); then nama="${#SUMBER[@]} item"; else nama=$(basename "${SUMBER[0]}"); fi
   gum confirm "$tanya $nama?" --affirmative "Ya" --negative "Tidak" || return
   muat "Menyalin file..." cp -r "${SUMBER[@]}" "$DIR/$tujuan/" || { gagal "Gagal menyalin"; jeda; return; }
   # buang .git bawaan folder yang diupload
@@ -318,12 +326,14 @@ pilih_isi() {  # judul; pakai LABEL dan TAMPIL; hasil: nomor di POS
         "") return 1 ;;                                   # Esc
         "[A"|OA) tombol=k ;;
         "[B"|OB) tombol=j ;;
+        "[C"|OC) tombol=l ;;
       esac
     fi
     case "$tombol" in
       "") return 0 ;;                                     # Enter
       k) POS=$(((POS - 1 + n) % n)) ;;
       j) POS=$(((POS + 1) % n)) ;;
+      l) [ -n "$mode" ] && { BUKA=1; return 0; } ;;       # panah kanan
     esac
     printf '\e[%dA' "$tinggi"
   done
