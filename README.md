@@ -37,7 +37,7 @@ termux-setup-storage
 - Edit file, buat folder
 - Hapus file atau folder langsung dengan tombol hapus, selalu dengan konfirmasi
 - Upload satu file, beberapa file dan folder sekaligus, atau semua isi folder
-- Web UI bergaya Files iOS 26 (menu **Web UI**, butuh Python): jelajahi, edit, upload, unduh, hapus
+- Web UI bergaya Files iOS 26 (menu **Web UI**, butuh Python): jelajahi, edit, upload file dan folder, unduh, hapus, ganti nama repo, ubah publik/privat
 - Update langsung dari menu
 
 ## Tombol
