@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.23 by LP Tech
-VERSI="v1.23"
+# RepoKu v1.24 by LP Tech
+VERSI="v1.24"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -42,7 +42,7 @@ pulang() { clear; exec "$0"; }  # ke halaman awal
 cek_home() {  # dipanggil setelah Esc; sisa urutan tombol di SISA
   local ekor=""
   SISA=""; read -rsn2 -t 0.05 SISA </dev/tty
-  [[ $SISA == "[1" || $SISA == "[7" ]] && { read -rsn1 -t 0.05 ekor </dev/tty; SISA+=$ekor; }
+  [[ $SISA == "[1" || $SISA == "[3" || $SISA == "[7" ]] && { read -rsn1 -t 0.05 ekor </dev/tty; SISA+=$ekor; }
   case "$SISA" in "[H"|OH|"[1~"|"[7~") pulang ;; esac
 }
 jeda() {
@@ -334,6 +334,7 @@ pilih_isi() {  # judul; pakai LABEL dan TAMPIL; hasil: nomor di POS
   [[ $baris =~ ^[0-9]+$ ]] && ((baris - 8 < tinggi)) && tinggi=$((baris > 11 ? baris - 8 : 3))
   ((n < tinggi)) && tinggi=$n
   POS=${AWAL:-0}
+  ((POS >= n)) && POS=$((n - 1))
   [ -z "$1" ] || printf '\e[1;38;5;46m%s\e[0m\n' "$1"
   while true; do
     ((POS < atas)) && atas=$POS
@@ -352,6 +353,7 @@ pilih_isi() {  # judul; pakai LABEL dan TAMPIL; hasil: nomor di POS
         "[A"|OA) tombol=k ;;
         "[B"|OB) tombol=j ;;
         "[C"|OC) tombol=l ;;
+        "[3~") tombol=$'\x7f' ;;                        # Delete
       esac
     fi
     case "$tombol" in
@@ -359,6 +361,7 @@ pilih_isi() {  # judul; pakai LABEL dan TAMPIL; hasil: nomor di POS
       k) POS=$(((POS - 1 + n) % n)) ;;
       j) POS=$(((POS + 1) % n)) ;;
       l) [ -n "$mode" ] && { BUKA=1; return 0; } ;;       # panah kanan
+      $'\x7f'|$'\b') [ -n "$bisa_hapus" ] && { HAPUS=1; return 0; } ;;  # tombol hapus
     esac
     printf '\e[%dA' "$tinggi"
   done
@@ -372,8 +375,18 @@ menu() {  # judul, pilihan...; hasil di PILIH
   PILIH=${LABEL[POS]}
 }
 
+hapus_item() {  # path di repo (folder diakhiri /); gagal jika dibatalkan
+  local p=${1%/} tanya="Hapus file $1?" jumlah
+  if [[ $1 == */ ]]; then
+    jumlah=$(find "$DIR/$p" -type f | wc -l)
+    tanya="Hapus folder $1 beserta isinya ($((jumlah)) file)?"
+  fi
+  gum confirm "$tanya" --default=false --affirmative "Ya" --negative "Tidak" || return 1
+  rm -rf -- "$DIR/$p" && kirim "Hapus $1"
+}
+
 lihat_file() {
-  local f aksi pesan di="" POS
+  local f aksi pesan di="" POS AWAL=0 HAPUS
   local NAMA_ISI LABEL TAMPIL
   siap_repo "$1" || return
   while true; do
@@ -381,7 +394,16 @@ lihat_file() {
     while [ ! -d "$DIR/$di" ]; do naik; done
     kepala
     susun_isi "$di"
-    if pilih_isi "$1/$di"; then f=${NAMA_ISI[POS]}; else f="← Kembali"; fi
+    HAPUS=""
+    if bisa_hapus=1 pilih_isi "$1/$di"; then f=${NAMA_ISI[POS]}; else f="← Kembali"; fi
+    if [ -n "$HAPUS" ]; then  # tombol hapus pada pilihan di bawah kursor
+      AWAL=$POS
+      [ "$f" = "← Kembali" ] && continue
+      echo
+      hapus_item "$di$f" && { siap_repo "$1" || return; }
+      continue
+    fi
+    AWAL=0
     case "$f" in
       "← Kembali") [ -n "$di" ] || return; naik; continue ;;
       */) di="$di$f"; continue ;;
@@ -399,8 +421,7 @@ lihat_file() {
         if [ -n "$pesan" ]; then kirim "$pesan"; fi
         siap_repo "$1" || return ;;
       Hapus)
-        gum confirm "Hapus $f?" --affirmative "Ya" --negative "Tidak" || continue
-        rm -f -- "$DIR/$f"; kirim "Hapus $f"
+        hapus_item "$f" || continue
         siap_repo "$1" || return ;;
     esac
   done
@@ -516,6 +537,7 @@ bantuan() {
   cat <<TEKS
 Pilih menu: tombol panah, lalu Enter
 Kembali   : tombol Esc
+Hapus     : di isi repo, sorot lalu tekan hapus
 Awal      : tombol HOME
 
 Login   : salin kode, tempel di browser

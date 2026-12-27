@@ -34,7 +34,8 @@ termux-setup-storage
 - Daftar (privat dulu, lalu publik), buat, clone, dan hapus repo
 - Ubah repo publik ke privat dan sebaliknya
 - Jelajahi folder, lengkap dengan waktu perubahan terakhir
-- Edit dan hapus file, buat folder
+- Edit file, buat folder
+- Hapus file atau folder langsung dengan tombol hapus, selalu dengan konfirmasi
 - Upload satu file, beberapa file dan folder sekaligus, atau semua isi folder
 - Update langsung dari menu
 
@@ -44,6 +45,7 @@ termux-setup-storage
 |---|---|
 | ↑ ↓ | Pilih |
 | Enter | Buka |
+| ⌫ / Del | Hapus file atau folder yang disorot (di isi repo) |
 | Esc | Kembali / batal |
 | HOME | Ke halaman awal |
 | Ctrl+O, Enter, Ctrl+X | Simpan dan keluar dari editor |
