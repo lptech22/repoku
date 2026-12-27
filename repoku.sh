@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.48 by LP Tech
-VERSI="v1.48"
+# RepoKu v1.49 by LP Tech
+VERSI="v1.49"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -699,7 +699,8 @@ body:has(#seleksi:not([hidden])) #toast{bottom:150px}
 #full .jelajah .row .centang{position:relative;margin-left:auto}#full .jelajah .row .centang::before{content:"";position:absolute;inset:-12px}
 .bar .petunjuk{flex:1;text-align:center;color:var(--sub);font-size:14px}
 #atas{display:flex;align-items:center;gap:8px;margin:0 4px 8px}#atas>#path,#atas>#count{flex:1;min-width:0;margin:0}
-#urut{margin-left:auto;padding:6px 2px;font-size:14px;color:var(--blue);white-space:nowrap}
+.baris{display:flex;align-items:center;gap:8px;padding-right:6px}#full .baris .jalur{flex:1;min-width:0}
+#urut,#full .urut{margin-left:auto;padding:6px 2px;font-size:14px;color:var(--blue);white-space:nowrap}
 .menu-urut{position:fixed;z-index:3;width:170px;display:flex;flex-direction:column;background:var(--card);border-radius:18px;box-shadow:0 8px 30px #0005;overflow:hidden}
 .menu-urut button{padding:12px 16px;text-align:left;font-size:15px;color:var(--blue)}.menu-urut button+button{border-top:.5px solid var(--line)}.menu-urut [aria-checked=true]{font-weight:700}
 dialog .privat{background:#d97706;color:#fff}dialog .publik{background:#16803c;color:#fff}
@@ -821,29 +822,39 @@ function hapusPilihan(){
 // urutan disimpan di cookie supaya tidak hilang saat nomor port berganti
 const URUT={az:'A–Z',za:'Z–A',baru:'Terbaru',lama:'Terlama'};
 let urut=(document.cookie.match(/(?:^|; )urut=(\w+)/)||[])[1]; if(!URUT[urut])urut='az';
-function susun(a,b){  // folder selalu di atas
-  const folder=repo?(b.type=='dir')-(a.type=='dir'):0; if(folder)return folder;
-  const nama=a.name.localeCompare(b.name,undefined,{numeric:true});
+function banding(fa,fb,na,nb,ta,tb){  // folder selalu di atas
+  if(!fa!=!fb)return fa?-1:1;
+  const nama=na.localeCompare(nb,undefined,{numeric:true});
   if(urut=='az'||urut=='za')return urut=='az'?nama:-nama;
-  const waktunya=i=>Date.parse((repo?i.when:i.pushed_at||i.updated_at)||0)||0, w=waktunya(a)-waktunya(b);
+  const w=(Date.parse(ta||0)||+ta||0)-(Date.parse(tb||0)||+tb||0);
   return (urut=='baru'?-w:w)||nama;
+}
+const urutWaktu=()=>urut=='baru'||urut=='lama';
+function susun(a,b){
+  const t=i=>repo?i.when:i.pushed_at||i.updated_at;
+  return banding(repo&&a.type=='dir',repo&&b.type=='dir',a.name,b.name,t(a),t(b));
 }
 const teksUrut=()=>$('urut').textContent=URUT[urut]+' ▾';
 const tutupUrut=()=>document.querySelectorAll('.menu-urut,body>.tirai').forEach(e=>e.remove());
-function menuUrut(){
-  const r=$('urut').getBoundingClientRect(), m=el('div',0,'menu-urut'), t=tirai(tutupUrut);
+function menuUrut(asal,ulang){
+  const r=asal.getBoundingClientRect(), m=el('div',0,'menu-urut'), t=tirai(tutupUrut);
   t.style.zIndex=3; m.setAttribute('role','menu');
   for(const [k,nama] of Object.entries(URUT)){
     const x=tombol((k==urut?'✓ ':'')+nama,()=>{
       tutupUrut(); urut=k; document.cookie='urut='+k+';max-age=31536000;path=/;SameSite=Strict'; teksUrut();
       if(!$('reload').classList.contains('busy')&&items.length){items.sort(susun);draw(0,true)}
+      if(ulang){asal.textContent=URUT[k]+' ▾';ulang()}
     });
     x.setAttribute('role','menuitemradio'); x.setAttribute('aria-checked',k==urut); m.append(x);
   }
   m.style.right=(document.documentElement.clientWidth-r.right)+'px'; m.style.top=(r.bottom+4)+'px';
   document.body.append(t,m);
 }
-$('urut').onclick=menuUrut; teksUrut();
+$('urut').onclick=()=>menuUrut($('urut')); teksUrut();
+function barisJalur(jalurNav,ulang){  // jalur di kiri, urutan di kanan
+  const b=tombol(URUT[urut]+' ▾',()=>menuUrut(b,ulang),'urut'); b.setAttribute('aria-haspopup','menu');
+  const d=el('div',0,'baris'); d.append(jalurNav,b); return d;
+}
 async function load(){
   pilih=null; seleksi();
   const at=[repo,path]; jalur();
@@ -881,7 +892,7 @@ async function waktu(list,at){  // commit terakhir tiap item, 5 sekaligus
     }
   };
   await Promise.all([1,2,3,4,5].map(worker));
-  if((urut=='baru'||urut=='lama')&&at[0]===repo&&at[1]===path){items.sort(susun);draw()}  // semua waktu sudah ada
+  if(urutWaktu()&&at[0]===repo&&at[1]===path){items.sort(susun);draw()}  // semua waktu sudah ada
 }
 function count(shown){
   const q=$('q').value, c=(f)=>items.filter(f).length;
@@ -993,7 +1004,17 @@ async function pilihTujuan(paths){  // penjelajah folder seperti file manager
   const judul=paths.length>1?'Pindahkan '+paths.length+' item':'Pindahkan '+paths[0].split('/').pop();
   let di=asal;
   const gabung=n=>di?di+'/'+n:n, naik=()=>di.split('/').slice(0,-1).join('/');
-  const buka=f=>{di=f;tampil()};
+  const buka=f=>{di=f;tampil();daftar.scrollTop=0};
+  const br=punya.default_branch, b=base(), dicoba=new Set(), kunci=x=>b+'/'+br+'/'+x.path+'@'+x.sha;
+  async function waktuPindah(list){  // waktu commit, hanya diambil saat urut waktu
+    const antre=list.filter(x=>!times.has(kunci(x))&&!dicoba.has(kunci(x)));
+    if(!antre.length)return;
+    antre.forEach(x=>dicoba.add(kunci(x)));
+    await Promise.all([1,2,3,4,5].map(async()=>{for(let x;(x=antre.shift())&&daftar.isConnected;){
+      try{times.set(kunci(x),(await api(b+'/commits?per_page=1&sha='+encodeURIComponent(br)+'&path='+encodeURIComponent(x.path)))[0]?.commit.committer.date)}catch(e){}
+    }}));
+    if(daftar.isConnected)tampil();
+  }
   const sini=()=>{
     if(di==asal)return toast('Item sudah ada di folder ini. Buka folder lain.');
     const ke=di;
@@ -1016,7 +1037,8 @@ async function pilihTujuan(paths){  // penjelajah folder seperti file manager
       jalurNav.append(f==di?el('b',n):tombol(n,()=>buka(f)));
     });
     const isi=semua.filter(x=>x.path.slice(0,x.path.lastIndexOf('/')+1)==(di?di+'/':''))
-      .sort((a,b)=>(b.type=='tree')-(a.type=='tree')||a.path.localeCompare(b.path));
+      .sort((a,c)=>banding(a.type=='tree',c.type=='tree',a.path.split('/').pop(),c.path.split('/').pop(),times.get(kunci(a)),times.get(kunci(c))));
+    if(urutWaktu())waktuPindah(isi);
     daftar.replaceChildren(...isi.map(x=>{
       const n=x.path.split('/').pop(), folder=x.type=='tree', dipindah=paths.includes(x.path), row=el('div',0,'row'), tx=el('div',n,'tx');
       row.innerHTML=folder?ICON.dir:fileIcon(n); row.append(tx);
@@ -1026,12 +1048,11 @@ async function pilihTujuan(paths){  // penjelajah folder seperti file manager
       return row;
     }));
     if(!isi.length)daftar.append(el('div','Folder kosong','empty'));
-    daftar.scrollTop=0;
     const silang=ikon('x','Batal',()=>tutup()), ok=ikon('pindah','Pindah ke sini',sini);
     silang.classList.add('batal'); ok.classList.add('go'); ok.style.opacity=di==asal?.45:1;
     bawah.replaceChildren(silang,tombol('Folder baru',folderBaru,'tengah'),ok);
   }
-  layar(()=>false,bar('',el('b',judul)),jalurNav,daftar,bawah);
+  layar(()=>false,bar('',el('b',judul)),barisJalur(jalurNav,tampil),daftar,bawah);
   full.naik=()=>{if(!di)return false;buka(naik());return true};  // tombol kembali HP naik satu folder
   tampil();
 }
@@ -1068,7 +1089,7 @@ function pemilih(){
       if(k)jalurNav.append(el('span','/'));
       jalurNav.append(f==di?el('b',n):tombol(n,()=>muat(f)));
     });
-    daftar.replaceChildren(...isi.map(x=>{
+    daftar.replaceChildren(...[...isi].sort((a,c)=>banding(a.dir,c.dir,a.name,c.name,a.t,c.t)).map(x=>{
       const p=penuh(x.name), row=el('div',0,'row'), tx=el('div',x.name,'tx');
       row.innerHTML=x.dir?ICON.dir:fileIcon(x.name); tx.append(el('small',x.dir?'Folder':size(x.size))); row.append(tx); row.tabIndex=0;
       const buka=()=>x.dir?muat(p):centang?ubah(p):kirim([p]);
@@ -1128,7 +1149,7 @@ function pemilih(){
         return tree;
       }),'Terupload')),timpa||rahasia.length?'bad':'go');
   }
-  layar(()=>false,bar('',el('b','Upload ke '+(tujuan||repo.name))),jalurNav,daftar,bawah);
+  layar(()=>false,bar('',el('b','Upload ke '+(tujuan||repo.name))),barisJalur(jalurNav,tampil),daftar,bawah);
   full.naik=()=>{  // tombol kembali HP: naik folder, lalu keluar mode centang
     if(di){muat(di.split('/').slice(0,-1).join('/'));return true}
     if(centang){centang=null;tampil();return true}
@@ -1439,7 +1460,7 @@ function newFolder(){
 function go(r,p){repo=r;path=p;history.pushState({repo,path},'');load()}
 addEventListener('pointerdown',()=>{if(history.state?.base)history.pushState({repo:null,path:''},'')},true);
 addEventListener('popstate',e=>{
-  if(document.querySelector('.menu-urut')){tutupUrut();history.pushState({repo,path},'');return}
+  if(document.querySelector('.menu-urut')){tutupUrut();history.pushState(full?posisi():{repo,path},'');return}
   if(full){
     if($('dlg').open){$('dlg').close();history.pushState(posisi(),'');return}
     if(full.naik?.()){history.pushState(posisi(),'');return}
@@ -1505,7 +1526,7 @@ def isi_folder(rel):
     with os.scandir(lokal(rel)) as it:
         ada = [e for e in it if e.name != ".git" and (e.is_dir(follow_symlinks=False) or e.is_file(follow_symlinks=False))]
     ada.sort(key=lambda e: (not e.is_dir(follow_symlinks=False), e.name.lower()))
-    return [{"name": e.name, "dir": e.is_dir(follow_symlinks=False), "size": e.stat(follow_symlinks=False).st_size} for e in ada]
+    return [{"name": e.name, "dir": e.is_dir(follow_symlinks=False), "size": e.stat(follow_symlinks=False).st_size, "t": int(e.stat(follow_symlinks=False).st_mtime * 1000)} for e in ada]
 
 def gagal_baca(e):
     raise e

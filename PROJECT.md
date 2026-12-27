@@ -3,7 +3,7 @@
 - Tujuan: kelola repo GitHub dari Termux
 - Repo: lptech22/repoku (branch main, publik)
 - Stack: Bash, git, gh, gum, nano, curl
-- File: repoku.sh (versi v1.48)
+- File: repoku.sh (versi v1.49)
 
 ## Keputusan
 - Update diambil dari raw GitHub; naikkan VERSI tiap rilis
@@ -15,7 +15,7 @@
 - Mode pilih: satu baris ikon X (batal), Pilih semua, ☰; isi ☰: Unduh ZIP, Pindah, Hapus
 - Latar baris mode pilih sama dengan kolom pencarian (blur)
 - Halaman pindah: bar bawah sama seperti mode pilih (ikon X, Folder baru, ikon pindah)
-- Urutan: tombol teks sejajar jalur, dropdown A–Z, Z–A, Terbaru, Terlama; pilihan terakhir disimpan di cookie, awal A–Z; folder di atas
+- Urutan: tombol teks sejajar jalur, dropdown A–Z, Z–A, Terbaru, Terlama; pilihan terakhir disimpan di cookie, awal A–Z; folder di atas; ada juga di halaman upload dan pindah
 - Semua dropdown: ketuk di luar hanya menutup, tidak memicu apa pun di bawahnya
 
 ## Upload di Web UI (v1.46)
@@ -35,3 +35,5 @@
 - v1.45 (menu ☰, ketuk luar menutup dropdown, halaman pindah): lolos uji
 - v1.47 (pemilih file sendiri, tombol konfirmasi diperkecil): menunggu uji di Termux
 - v1.48 (urutan daftar): menunggu uji di Termux
+- v1.49 (urutan di halaman upload dan pindah): menunggu uji di Termux
+- Berikutnya (masih diskusi): ikon thumbnail untuk gambar dan video
