@@ -31,7 +31,8 @@ termux-setup-storage
 ## Fitur
 
 - Login GitHub dengan kode perangkat
-- Daftar, buat, clone, dan hapus repo
+- Daftar (privat dulu, lalu publik), buat, clone, dan hapus repo
+- Ubah repo publik ke privat dan sebaliknya
 - Jelajahi folder, lengkap dengan waktu perubahan terakhir
 - Edit dan hapus file, buat folder
 - Upload satu file, beberapa file sekaligus, atau satu folder

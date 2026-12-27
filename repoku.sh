@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.19 by LP Tech
-VERSI="v1.19"
+# RepoKu v1.21 by LP Tech
+VERSI="v1.21"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -129,11 +129,12 @@ daftar_repo() {
   local data pilih
   while true; do
     kepala
-    data=$(muat "Memuat daftar repo..." gh repo list --limit 200 --json name,visibility -q '.[] | "\(.name)  [\(.visibility | ascii_downcase)]"') || { gagal "Gagal memuat (cek internet)"; jeda; return; }
+    data=$(muat "Memuat daftar repo..." gh repo list --limit 200 --json name,visibility -q 'sort_by(.visibility != "PRIVATE") | .[] | "\(.name)  [\(.visibility | ascii_downcase)]"') || { gagal "Gagal memuat (cek internet)"; jeda; return; }
     kepala
     [ -n "$data" ] || { echo "Belum ada repo."; jeda; return; }
-    local daftar; mapfile -t daftar <<<"$data"
-    menu "Pilih repo" "${daftar[@]}" "← Kembali" || return
+    local daftar privat; mapfile -t daftar <<<"$data"
+    privat=$(grep -c '\[private\]$' <<<"$data")
+    menu "Repo: ${#daftar[@]} ($privat privat, $((${#daftar[@]} - privat)) publik)" "${daftar[@]}" "← Kembali" || return
     pilih=$PILIH
     [ "$pilih" = "← Kembali" ] && return
     menu_repo "${pilih%% *}"
@@ -400,17 +401,37 @@ lihat_file() {
   done
 }
 
+ubah_visibilitas() {  # repo, tujuan: public|private
+  local galat
+  kepala
+  if [ "$2" = public ]; then info "Kode dan riwayat commit $1 bisa dilihat siapa saja."
+  else info "Bintang dan GitHub Pages $1 bisa hilang, link publik berhenti."; fi
+  gum confirm "Ubah $1 ke $2?" --default=false --affirmative "Ya" --negative "Tidak" || return 1
+  if galat=$(muat "Mengubah visibilitas..." gh repo edit "$NAMA/$1" --visibility "$2" --accept-visibility-change-consequences 2>&1); then
+    ok "Repo $1 sekarang $2"; jeda; return 0
+  fi
+  gagal "$galat"; jeda; return 1
+}
+
 menu_repo() {
-  local pilih
+  local pilih vis ubah
+  vis=$(muat "Memeriksa repo..." gh repo view "$NAMA/$1" --json visibility -q .visibility 2>/dev/null)
   while true; do
-    kepala; kotak "$1"
-    menu "" "Lihat / edit file" "Upload" "Buat folder" "Clone ke HP" "Hapus repo" "← Kembali" || return
+    case "$vis" in
+      PUBLIC)  ubah="Ubah ke private" ;;
+      PRIVATE) ubah="Ubah ke public" ;;
+      *) ubah="" ;;
+    esac
+    kepala; kotak "$1${vis:+  [${vis,,}]}"
+    menu "" "Lihat / edit file" "Upload" "Buat folder" "Clone ke HP" ${ubah:+"$ubah"} "Hapus repo" "← Kembali" || return
     pilih=$PILIH
     case "$pilih" in
       "Lihat / edit file") lihat_file "$1" ;;
       "Upload")      upload "$1" ;;
       "Buat folder") buat_folder "$1" ;;
       "Clone ke HP") clone_repo "$1" ;;
+      "Ubah ke public")  ubah_visibilitas "$1" public && vis=PUBLIC ;;
+      "Ubah ke private") ubah_visibilitas "$1" private && vis=PRIVATE ;;
       "Hapus repo")  hapus_repo "$1" && return ;;
       *) return ;;
     esac
