@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.40 by LP Tech
-VERSI="v1.40"
+# RepoKu v1.41 by LP Tech
+VERSI="v1.41"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -689,6 +689,8 @@ html[data-theme=dark]{--e-bg:#1e1e1e;--e-fg:#d4d4d4;--e-gut:#858585;--kw:#569cd6
 .tombol-kode{display:flex;gap:6px;overflow-x:auto;flex:none}.tombol-kode button{flex:none;min-width:40px;height:40px;border-radius:10px;background:var(--card);font:16px ui-monospace,monospace}
 .status{display:flex;justify-content:space-between;padding:0 8px;color:var(--sub);font-size:12px}
 body:has(#seleksi:not([hidden])) #toast{bottom:150px}
+.jelajah{flex:1;overflow:auto;background:var(--card);border-radius:26px;overscroll-behavior:contain}.jelajah .row.redup{opacity:.4}.jelajah .row>.panah{margin-left:auto;padding:0 10px;color:var(--sub);font-size:22px}
+#full .jalur{display:flex;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--sub);padding:0 6px}#full .jalur button{color:var(--blue);padding:6px 2px}#full .jalur b,#full .jalur span{padding:6px 3px;color:var(--fg)}
 .row .thumb{width:38px;height:38px;flex:none;object-fit:cover;border-radius:8px;background:#7878801f}.grid .thumb{width:72px;height:64px}
 #toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:4;width:max-content;max-width:90%}
 #toast{transition:opacity .25s,translate .3s}
@@ -932,15 +934,55 @@ const semuaIsi=async()=>{
   if(d.truncated)throw new Error('Repo terlalu besar, pakai menu Termux');
   return d.tree;
 };
-async function pilihTujuan(paths){
-  const punya=repo, di=path;
-  let folder;
-  try{folder=(await semuaIsi()).filter(x=>x.type=='tree').map(x=>x.path)}catch(e){return toast(e.message)}
-  if(repo!==punya||path!==di)return;
-  const boleh=['',...folder].filter(f=>f!=di&&!paths.some(p=>f==p||f.startsWith(p+'/')));
-  if(!boleh.length)return toast('Belum ada folder tujuan. Buat folder dulu.');
-  sheet('Pindahkan '+paths.length+' item ke',boleh.map(f=>[f||'/ (utama)',()=>
-    geser(paths.map(p=>[p,(f?f+'/':'')+p.split('/').pop()]),'Pindah '+paths.length+' item ke '+(f||'/'),'Memindahkan','Dipindahkan')]));
+async function pilihTujuan(paths){  // penjelajah folder seperti file manager
+  const punya=repo, asal=path;
+  let semua;
+  try{semua=await semuaIsi()}catch(e){return toast(e.message)}
+  if(repo!==punya||path!==asal||full)return;
+  const jalurNav=el('div',0,'jalur'), daftar=el('div',0,'jelajah'), bawah=el('div',0,'bar bawah');
+  const judul=paths.length>1?'Pindahkan '+paths.length+' item':'Pindahkan '+paths[0].split('/').pop();
+  let di=asal;
+  const gabung=n=>di?di+'/'+n:n, naik=()=>di.split('/').slice(0,-1).join('/');
+  const buka=f=>{di=f;tampil()};
+  const sini=()=>{
+    if(di==asal)return toast('Item sudah ada di folder ini. Buka folder lain.');
+    const ke=di;
+    tutup(()=>geser(paths.map(p=>[p,(ke?ke+'/':'')+p.split('/').pop()]),'Pindah '+paths.length+' item ke '+(ke||'/'),'Memindahkan','Dipindahkan'));
+  };
+  const folderBaru=()=>{
+    const n=field('','Nama folder');
+    ask('Folder baru','Folder dibuat saat item dipindahkan ke dalamnya.','Buka',()=>{
+      const v=n.value.trim();
+      if(!v||v.includes('/')||['.','..','.git'].includes(v))return toast('Nama folder tidak valid');
+      if(semua.some(x=>x.type!='tree'&&x.path==gabung(v)))return toast('Nama sudah dipakai file');
+      buka(gabung(v));
+    },'go',n);
+  };
+  function tampil(){
+    const bagian=di?di.split('/'):[];
+    jalurNav.replaceChildren();
+    [[punya.name,''],...bagian.map((n,k)=>[n,bagian.slice(0,k+1).join('/')])].forEach(([n,f],k)=>{
+      if(k)jalurNav.append(el('span','/'));
+      jalurNav.append(f==di?el('b',n):tombol(n,()=>buka(f)));
+    });
+    const isi=semua.filter(x=>x.path.slice(0,x.path.lastIndexOf('/')+1)==(di?di+'/':''))
+      .sort((a,b)=>(b.type=='tree')-(a.type=='tree')||a.path.localeCompare(b.path));
+    daftar.replaceChildren(...isi.map(x=>{
+      const n=x.path.split('/').pop(), folder=x.type=='tree', dipindah=paths.includes(x.path), row=el('div',0,'row'), tx=el('div',n,'tx');
+      row.innerHTML=folder?ICON.dir:fileIcon(n); row.append(tx);
+      if(dipindah)tx.append(el('small','Sedang dipindahkan'));
+      if(folder&&!dipindah){row.tabIndex=0;row.append(el('span','›','panah'));row.onclick=()=>buka(x.path);row.onkeydown=e=>{if(e.key=='Enter')buka(x.path)}}
+      else row.classList.add('redup');
+      return row;
+    }));
+    if(!isi.length)daftar.append(el('div','Folder kosong','empty'));
+    daftar.scrollTop=0;
+    const ok=tombol('Pindah ke sini',sini,'go'); ok.style.opacity=di==asal?.45:1;
+    bawah.replaceChildren(tombol('Batal',()=>tutup(),'batal'),tombol('Folder baru',folderBaru),ok);
+  }
+  layar(()=>false,bar('',el('b',judul)),jalurNav,daftar,bawah);
+  full.naik=()=>{if(!di)return false;buka(naik());return true};  // tombol kembali HP naik satu folder
+  tampil();
 }
 // ZIP dibuat di browser, tanpa kompresi
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
@@ -1052,7 +1094,7 @@ function layar(kotor,...isi){
 }
 function tombol(text,fn,cls){const b=el('button',text,cls);b.onclick=fn;return b}
 function bar(cls,...isi){const d=el('div',0,'bar '+cls);d.append(...isi);return d}
-const tutup=lalu=>{if(!full)return;full.lalu=lalu;history.back()};
+const tutup=lalu=>{if(!full)return;full.lalu=lalu;full.naik=null;history.back()};
 function lihat(i){
   const kotak=el('div','Memuat…','foto'), punya=repo;
   kotak.oncontextmenu=e=>e.preventDefault();
@@ -1279,6 +1321,7 @@ addEventListener('pointerdown',()=>{if(history.state?.base)history.pushState({re
 addEventListener('popstate',e=>{
   if(full){
     if($('dlg').open){$('dlg').close();history.pushState(posisi(),'');return}
+    if(full.naik?.()){history.pushState(posisi(),'');return}
     if(full.kotor()){
       history.pushState(posisi(),'');
       ask('Buang perubahan?','Perubahan belum disimpan.','Buang',()=>{full.kotor=()=>false;history.back()},'bad');
