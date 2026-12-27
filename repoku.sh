@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.46 by LP Tech
-VERSI="v1.46"
+# RepoKu v1.47 by LP Tech
+VERSI="v1.47"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -659,7 +659,7 @@ dialog button,dialog input{display:block;width:100%;min-height:50px;padding:12px
 dialog button{color:var(--blue);font-weight:600;background:color-mix(in srgb,var(--blue) 14%,transparent)}
 dialog .go{background:var(--blue);color:#fff}dialog .bad{background:var(--red);color:#fff}dialog .batal{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
 dialog.alert{margin:auto;max-width:320px;padding:14px}
-.pair{display:flex;gap:8px;margin-top:8px}.pair button{flex:1}
+.pair{display:flex;gap:8px;margin-top:8px}.pair button{flex:1;min-height:42px;padding:8px 12px;font-size:15px;white-space:nowrap}
 #full{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
 html:has(#full:not([hidden])){overflow:hidden}
 .bar{display:flex;align-items:center;gap:8px;width:100%;max-width:696px;margin:0 auto}.bar b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-left:10px;min-height:44px;line-height:44px}
@@ -1086,7 +1086,7 @@ function pemilih(){
     if(sembunyi)info.push(sembunyi+' file tersembunyi ikut.');
     if(timpa)info.push(timpa+' file akan tertimpa.');
     if(rahasia.length)info.push('Awas, berisi file rahasia: '+rahasia.join(', ')+(punya.private?'.':'. Repo ini PUBLIK.'));
-    ask('Upload '+files.length+' file?',info.join(' '),timpa?'Timpa dan upload':'Upload',()=>tutup(()=>run('Mengupload',
+    ask('Upload '+files.length+' file?',info.join(' '),timpa?'Timpa':'Upload',()=>tutup(()=>run('Mengupload',
       ()=>commit(b,br,'Upload '+(nama.length==1?nama[0]:nama.length+' item'),async all=>{
         const ada=new Map(all.map(t=>[t.path,t])), tree=[];
         for(const f of files){
