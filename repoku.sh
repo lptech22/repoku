@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.26 by LP Tech
-VERSI="v1.26"
+# RepoKu v1.27 by LP Tech
+VERSI="v1.27"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -617,7 +617,7 @@ HTML = r'''<!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>RepoKu</title>
 <style>
 :root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--fg:#000;--sub:#8a8a8e;--line:#3c3c4330;--blue:#0088ff;--red:#ff383c;--glass:#ffffffa6;--edge:#fff}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--fg:#fff;--sub:#98989f;--line:#54545880;--blue:#0091ff;--red:#ff4245;--glass:#2c2c2e99;--edge:#ffffff26}}
+html[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--fg:#fff;--sub:#98989f;--line:#54545880;--blue:#0091ff;--red:#ff4245;--glass:#2c2c2e99;--edge:#ffffff26}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.3 -apple-system,system-ui,Roboto,sans-serif}
 main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top) + 72px) 16px 120px}
@@ -644,8 +644,9 @@ footer .ic{width:52px;height:52px;color:var(--blue);font-size:30px}
 .empty{padding:40px 20px;text-align:center;color:var(--sub);grid-column:1/-1}
 dialog.glass{border:0;padding:10px;width:calc(100% - 20px);max-width:440px;max-height:85vh;margin:auto auto calc(env(safe-area-inset-bottom) + 10px);border-radius:34px;color:var(--fg);background:color-mix(in srgb,var(--card) 90%,transparent)}
 dialog::backdrop{background:#0006}
-dialog[open]{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}
-@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+dialog.glass{opacity:0;translate:0 40px;transition:opacity .28s,translate .38s cubic-bezier(.2,.9,.3,1.15),display .38s allow-discrete,overlay .38s allow-discrete}
+dialog.glass[open]{opacity:1;translate:0 0}@starting-style{dialog.glass[open]{opacity:0;translate:0 40px}}
+dialog::backdrop{transition:background .3s}@starting-style{dialog[open]::backdrop{background:#0000}}
 dialog p{margin:8px 12px;text-align:center;color:var(--sub);font-size:14px;overflow-wrap:anywhere}
 dialog h2{margin:12px 12px 4px;text-align:center;font-size:18px;overflow-wrap:anywhere}
 dialog button,dialog input{display:block;width:100%;min-height:50px;padding:12px 18px;margin-top:8px;border-radius:99px;background:#7878802e}
@@ -654,20 +655,39 @@ dialog.alert{margin:auto;max-width:320px;padding:14px}
 .pair{display:flex;gap:8px;margin-top:8px}.pair button{flex:1}.pair .bad{background:var(--red);color:#fff}
 textarea{display:block;width:100%;height:55vh;padding:12px;border-radius:20px;background:var(--card);font:13px/1.5 ui-monospace,monospace;white-space:pre}
 #toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:3;width:max-content;max-width:90%}
-#toast:empty{display:none}
+#toast{transition:opacity .25s,translate .3s}
+#toast:empty{opacity:0;pointer-events:none;translate:-50% 16px}
+.load::before{content:"";display:inline-block;width:15px;height:15px;margin-right:10px;vertical-align:-2px;border:2.5px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+button{transition:scale .18s,background-color .25s}button:active{scale:.93}
+.row{transition:background-color .2s,scale .18s}.row:active{scale:.98;background:var(--line)}
+.enter .row,.enter .empty{animation:in .4s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--n,0)*30ms)}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+h1.enter,#count.enter{animation:in .35s backwards}
+#reload.busy{animation:spin .8s linear infinite}
+.sk{height:62px;margin:8px;border-radius:18px;grid-column:1/-1;background:linear-gradient(100deg,#7878801c 30%,#78788040 50%,#7878801c 70%) 0/300% 100%;animation:shim 1.3s linear infinite}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+#count{margin:-8px 4px 14px;color:var(--sub);font-size:15px}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><button class="glass ic" id="back" aria-label="Kembali">‹</button><button class="glass ic" id="reload" aria-label="Muat ulang">↻</button><button class="glass ic" id="view" aria-label="Ganti tampilan">▦</button></header>
-<main><h1 id="title"></h1><div id="list"></div></main>
+<header><button class="glass ic" id="back" aria-label="Kembali">‹</button><button class="glass ic" id="reload" aria-label="Muat ulang">↻</button><button class="glass ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="glass ic" id="view" aria-label="Ganti tampilan">▦</button></header>
+<main><h1 id="title"></h1><p id="count"></p><div id="list"></div></main>
 <footer><input class="glass" id="q" type="search" placeholder="Cari" aria-label="Cari"><button class="glass ic" id="add" aria-label="Tambah">+</button></footer>
 <dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div><input type="file" id="up" multiple hidden><input type="file" id="updir" webkitdirectory hidden>
 <script>
 const $=id=>document.getElementById(id), key=location.hash.slice(1)||sessionStorage.k;
 sessionStorage.k=key; history.replaceState(history.state||{base:1},'',location.pathname);
 let repo=null, path='', items=[], grid=false, busy=false;
-const ICON={dir:'<svg viewBox="0 0 38 34"><path fill="#3fa9f5" d="M2 7a4 4 0 014-4h8l4 4h14a4 4 0 014 4v2H2z"/><rect x="2" y="10" width="34" height="22" rx="4" fill="#6cc4ff"/></svg>',
+const ICON={repo:'<svg viewBox="0 0 38 34"><path fill="#d8901c" d="M2 7a4 4 0 014-4h9l4 4h13a4 4 0 014 4v17a4 4 0 01-4 4H6a4 4 0 01-4-4z"/><path fill="#ffc83d" d="M2 14a4 4 0 014-4h26a4 4 0 014 4v14a4 4 0 01-4 4H6a4 4 0 01-4-4z"/><path fill="#ffe08a" d="M3 12.500a4 4 0 013-2.500h26a4 4 0 013 2.500z"/></svg>',
+dir:'<svg viewBox="0 0 38 34"><path fill="#3fa9f5" d="M2 7a4 4 0 014-4h8l4 4h14a4 4 0 014 4v2H2z"/><rect x="2" y="10" width="34" height="22" rx="4" fill="#6cc4ff"/></svg>',
 file:'<svg viewBox="0 0 38 34"><path fill="#fff" stroke="#999" d="M9 1.5h14l7 7V30a2.5 2.5 0 01-2.500 2.500h-18A2.500 2.500 0 017 30V4a2.500 2.500 0 012-2.500z"/><path stroke="#bbb" d="M12 14h13M12 19h13M12 24h9"/></svg>'};
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e};
-const toast=t=>{$('toast').textContent=t;clearTimeout(toast.t);if(t)toast.t=setTimeout(()=>$('toast').textContent='',4000)};
+const toast=t=>{
+  const e=$('toast'), wait=t.endsWith('…')||t.startsWith('Mengupload ');
+  e.textContent=t; e.classList.toggle('load',wait); clearTimeout(toast.t);
+  if(t&&!wait)toast.t=setTimeout(()=>e.textContent='',4000);
+};
 async function api(p,method='GET',body,raw){
   const r=await fetch('/gh/'+p,{method,body:body&&JSON.stringify(body),headers:{'X-Key':key,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
   if(!r.ok){const e=new Error((await r.json().catch(()=>({}))).message||'Gagal ('+r.status+')');e.status=r.status;throw e}
@@ -677,25 +697,59 @@ const enc=p=>p.split('/').map(encodeURIComponent).join('/'), base=()=>'repos/'+r
 const ref=()=>'?ref='+encodeURIComponent(repo.default_branch);
 async function load(){
   const at=[repo,path]; $('title').textContent=repo?path.split('/').pop()||repo.name:'RepoKu';
-  $('back').hidden=$('add').hidden=!repo; $('q').value=''; items=[]; draw('Memuat…');
+  $('back').hidden=!repo; $('q').value=''; items=[]; animate($('title')); draw('Memuat…');
   try{
     let data=[];
     if(repo){try{data=await api(base()+'/contents/'+enc(path)+ref())}catch(e){if(e.status!=404||path)throw e}}
     else for(let n=1;;n++){const d=await api('user/repos?affiliation=owner&sort=updated&per_page=100&page='+n);data.push(...d);if(d.length<100)break}
     if(at[0]!==repo||at[1]!==path)return;
     items=repo?data.sort((a,b)=>(b.type=='dir')-(a.type=='dir')||a.name.localeCompare(b.name)):data;
-    draw();
+    draw(0,true); animate($('count'));
+    if(repo)waktu(items,at);
   }catch(e){draw(e.message)}
 }
 const size=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
-function draw(msg){
+function lalu(t){
+  const s=(Date.now()-new Date(t))/1000;
+  if(s<60)return 'baru saja';
+  for(const [d,u] of [[31536000,'tahun'],[2592000,'bulan'],[86400,'hari'],[3600,'jam'],[60,'menit']])if(s>=d)return Math.floor(s/d)+' '+u+' lalu';
+}
+function info(i){
+  const a=!repo?(i.private?'Privat':'Publik'):i.type=='dir'?'Folder':size(i.size), t=repo?i.when:i.pushed_at||i.updated_at;
+  return t?a+', diubah '+lalu(t):a;
+}
+const times=new Map();
+async function waktu(list,at){  // commit terakhir tiap item, 5 sekaligus
+  const b=base(), br=repo.default_branch, queue=[...list];
+  const worker=async()=>{
+    for(let i;(i=queue.shift())&&at[0]===repo&&at[1]===path;){
+      const k=b+'/'+br+'/'+i.path+'@'+i.sha;
+      try{
+        if(!times.has(k))times.set(k,(await api(b+'/commits?per_page=1&sha='+encodeURIComponent(br)+'&path='+encodeURIComponent(i.path)))[0]?.commit.committer.date);
+        i.when=times.get(k); if(i.sm)i.sm.textContent=info(i);
+      }catch(e){}
+    }
+  };
+  await Promise.all([1,2,3,4,5].map(worker));
+}
+function count(shown){
+  const q=$('q').value, c=(f)=>items.filter(f).length;
+  if(q)return shown.length+' dari '+items.length+' cocok';
+  if(!repo)return items.length+' repo, '+c(i=>i.private)+' privat, '+c(i=>!i.private)+' publik';
+  return c(i=>i.type=='dir')+' folder, '+c(i=>i.type!='dir')+' file';
+}
+function animate(node){node.classList.remove('enter');void node.offsetWidth;node.classList.add('enter')}
+function draw(msg,fresh){
   const L=$('list'), q=$('q').value.toLowerCase(), shown=items.filter(i=>i.name.toLowerCase().includes(q));
-  L.className=grid?'grid':''; L.replaceChildren();
+  L.className=grid?'grid':''; L.replaceChildren(); if(fresh)animate(L);
+  $('count').textContent=msg?'':count(shown); $('reload').classList.toggle('busy',msg=='Memuat…');
+  if(msg=='Memuat…'){for(let k=0;k<4;k++)L.append(el('div',0,'sk'));return}
   if(msg||!shown.length)return L.append(el('div',msg||(q?'Tidak ditemukan':'Kosong. Ketuk + untuk menambah.'),'empty'));
+  let n=0;
   for(const i of shown){
     const row=el('div',0,'row'), dir=!repo||i.type=='dir', tx=el('div',i.name,'tx');
-    row.tabIndex=0; row.innerHTML=ICON[dir?'dir':'file'];
-    tx.append(el('small',!repo?(i.private?'Privat':'Publik'):dir?'Folder':size(i.size))); row.append(tx);
+    row.tabIndex=0; row.innerHTML=ICON[!repo?'repo':dir?'dir':'file']; row.style.setProperty('--n',Math.min(n++,12));
+    i.sm=el('small',info(i)); tx.append(i.sm); row.append(tx);
     const open=()=>{if(!repo)go(i,'');else if(dir)go(repo,i.path);else edit(i)};
     row.onclick=open;
     {
@@ -801,7 +855,16 @@ async function edit(i){
   const t=el('textarea'), crlf=text.includes('\r\n'); t.value=text; t.spellcheck=false; const awal=t.value;
   sheet(i.name,[['Simpan',()=>{if(t.value!==awal)run('Menyimpan',()=>put(to,i.path,new Blob([crlf?t.value.replace(/\n/g,'\r\n'):t.value]),i.sha,'Update '+i.path),'Tersimpan')},'go']],t);
 }
-$('add').onclick=()=>sheet('Tambah',[['Upload file',()=>$('up').click()],['Upload folder',()=>$('updir').click()],['Folder baru',newFolder]]);
+$('add').onclick=()=>!repo?newRepo():sheet('Tambah',[['Upload file',()=>$('up').click()],['Upload folder',()=>$('updir').click()],['Folder baru',newFolder]]);
+function newRepo(){
+  const n=field('','nama-repo'), v=el('button','Privat');
+  let priv=true; v.onclick=()=>{priv=!priv;v.textContent=priv?'Privat':'Publik'};
+  ask('Repo baru','Ketuk Privat atau Publik untuk mengganti.','Buat',()=>{
+    const name=n.value.trim();
+    if(!/^[A-Za-z0-9._-]+$/.test(name)||name=='.'||name=='..')return toast('Pakai huruf, angka, titik, - atau _');
+    run('Membuat repo',()=>api('user/repos','POST',{name,private:priv,auto_init:true}),'Repo dibuat');
+  },'go',n,v);
+}
 function newFolder(){
   const n=field('','Nama folder'), to=target(), dir=path;
   ask('Folder baru','','Buat',()=>{
@@ -834,6 +897,19 @@ $('back').onclick=()=>history.back();
 $('reload').onclick=()=>load();
 $('view').onclick=()=>{grid=!grid;$('view').textContent=grid?'☰':'▦';draw()};
 $('q').oninput=()=>draw();
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$('theme').textContent=t=='dark'?'☀':'☾';try{localStorage.tema=t}catch(e){}}
+let tema; try{tema=localStorage.tema}catch(e){}
+setTheme(tema||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('theme').onclick=()=>{
+  const next=root.dataset.theme=='dark'?'light':'dark';
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return setTheme(next);
+  const r=$('theme').getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
+  const end=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  document.startViewTransition(()=>setTheme(next)).ready.then(()=>root.animate(
+    {clipPath:['circle(0 at '+x+'px '+y+'px)','circle('+end+'px at '+x+'px '+y+'px)']},
+    {duration:600,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'}));
+};
 repo=history.state?.repo||null; path=history.state?.path||'';
 load();
 </script></body></html>'''
@@ -858,7 +934,7 @@ class H(BaseHTTPRequestHandler):
         p = self.path[4:]
         route = p.split("?")[0]
         ok = self.path.startswith("/gh/") and ".." not in route and (
-            (route == "user/repos" and self.command == "GET") or route.startswith("repos/"))
+            (route == "user/repos" and self.command in ("GET", "POST")) or route.startswith("repos/"))
         if self.command == "DELETE" and "/contents/" not in route and not re.fullmatch(r"repos/[^/]+/[^/]+", route):
             ok = False
         if not ok or not secrets.compare_digest(self.headers.get("X-Key", "").encode(), KEY.encode()):
