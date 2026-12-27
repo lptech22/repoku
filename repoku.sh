@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.35 by LP Tech
-VERSI="v1.35"
+# RepoKu v1.36 by LP Tech
+VERSI="v1.36"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -663,6 +663,8 @@ dialog.alert{margin:auto;max-width:320px;padding:14px}
 #full{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
 html:has(#full:not([hidden])){overflow:hidden}
 .bar{display:flex;align-items:center;gap:8px;width:100%;max-width:696px;margin:0 auto}.bar b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.bar:not(.bawah){padding:8px;border-radius:99px;background:var(--glass);box-shadow:inset 0 1px 1px var(--edge),0 8px 30px #0002}
+.bar .pensil{width:44px;flex:none;padding:0;display:grid;place-items:center}.pensil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .bar button{min-height:44px;padding:0 18px;border-radius:99px;font-weight:600;color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
 .bar .go{background:var(--blue);color:#fff}.bar .bad{background:var(--red);color:#fff}.bar .batal{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}.bar.bawah button{flex:1}
 .kode{flex:1;min-height:0;display:flex;background:var(--card);border-radius:20px;overflow:hidden;font:13px/20px ui-monospace,monospace}
@@ -728,7 +730,7 @@ function fileIcon(name){
   const isi=tanda.startsWith('<path')?'<g fill="#fff">'+tanda+'</g>':tanda?'<text x="19" y="26" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700" font-size="'+(tanda.length>3?7.5:tanda.length>2?9:11)+'">'+tanda.replace('>','&gt;')+'</text>':'<path stroke="#fff" stroke-width="2" d="M12 16h13M12 21h13M12 26h9"/>';
   return '<svg viewBox="0 0 38 34" aria-hidden="true"><path fill="'+warna+'" d="M9 1h14l8 8v21a3 3 0 01-3 3H9a3 3 0 01-3-3V4a3 3 0 013-3z"/><path fill="#fff" opacity=".45" d="M23 1l8 8h-6a2 2 0 01-2-2z"/>'+isi+'</svg>';
 }
-const PATH={reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
+const PATH={pensil:'<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
 moon:'<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
 grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>',
@@ -945,7 +947,7 @@ function lihat(i){
   foto(i).then(url=>{if(repo!==punya)return;const img=el('img');img.alt=i.name;img.src=url;img.onerror=()=>kotak.textContent='Gambar tidak bisa ditampilkan';kotak.replaceChildren(img)})
     .catch(e=>kotak.textContent=e.message);
 }
-async function edit(i,dariMenu){
+async function edit(i,dariMenu){  // dari daftar: preview; dari menu: langsung edit
   const gagal=()=>dariMenu?toast('File ini bukan teks, tidak bisa diedit'):actions(i);
   if(i.size>1048576)return actions(i);
   const to=target(), view=path;
@@ -966,7 +968,24 @@ async function edit(i,dariMenu){
       sha=r.content.sha; awal=isi;
     },'Tersimpan');
   };
-  layar(()=>t.value!==awal,bar('',tombol('Tutup',()=>tutup(),'batal'),el('b',i.name),tombol('Simpan',simpan,'go')),kode);
+  const salin=async()=>{
+    try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();if(!document.execCommand('copy'))return toast('Gagal menyalin')}
+    toast('Tersalin');
+  };
+  const kosongkan=()=>{
+    if(!t.value)return toast('Sudah kosong');
+    ask('Kosongkan isi?','Semua teks di editor dihapus. File di GitHub baru berubah setelah Simpan.','Kosongkan',()=>{t.value='';nomor()},'bad');
+  };
+  const nama=()=>el('b',i.name), keluar=()=>tombol('Tutup',()=>tutup(),'batal');
+  const modeEdit=()=>{
+    t.readOnly=false;
+    $('full').replaceChildren(bar('',keluar(),nama(),tombol('Simpan',simpan,'go')),kode,bar('bawah',tombol('Kosongkan',kosongkan,'bad')));
+  };
+  layar(()=>t.value!==awal);
+  if(dariMenu)return modeEdit();
+  t.readOnly=true;
+  const pensil=tombol('',modeEdit,'pensil'); icon(pensil,'pensil'); pensil.setAttribute('aria-label','Edit');
+  $('full').replaceChildren(bar('',keluar(),nama(),tombol('Salin',salin),pensil),kode);
 }
 addEventListener('beforeunload',e=>{if(full?.kotor())e.preventDefault()});
 $('add').onclick=()=>!repo?newRepo():sheet('Tambah',[['Upload file',()=>$('up').click()],['Upload folder',()=>$('updir').click()],['Folder baru',newFolder]]);
