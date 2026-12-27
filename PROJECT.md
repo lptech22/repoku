@@ -3,7 +3,7 @@
 - Tujuan: kelola repo GitHub dari Termux
 - Repo: lptech22/repoku (branch main, publik)
 - Stack: Bash, git, gh, gum, nano, curl
-- File: repoku.sh (versi v1.44)
+- File: repoku.sh (versi v1.45)
 
 ## Keputusan
 - Update diambil dari raw GitHub; naikkan VERSI tiap rilis
@@ -14,9 +14,10 @@
 - Web UI: server Python lokal (127.0.0.1) di dalam repoku.sh, pakai token gh
 - Mode pilih: satu baris ikon X (batal), Pilih semua, ☰; isi ☰: Unduh ZIP, Pindah, Hapus
 - Latar baris mode pilih sama dengan kolom pencarian (blur)
+- Halaman pindah: bar bawah sama seperti mode pilih (ikon X, Folder baru, ikon pindah)
 - Semua dropdown: ketuk di luar hanya menutup, tidak memicu apa pun di bawahnya
 
-## Rencana v1.45 (setelah v1.44 lolos uji)
+## Rencana v1.46 (setelah v1.45 lolos uji)
 - Satu tombol Upload membuka pemilih file sendiri, hanya memori Internal
 - Centang di kanan, muncul setelah tekan lama; bar: Batal, Pilih semua, Upload (n)
 - Mode centang: ketuk file = centang/lepas; folder dicentang hanya lewat bulatan, ketuk folder = masuk
@@ -31,4 +32,4 @@
 - jalan: instalasi via curl, update dari GitHub, uninstall, upload banyak file (belum diuji di Termux)
 - belum diuji di Termux: hapus file/folder dengan tombol hapus
 - belum diuji di Termux: Web UI
-- v1.44 (menu ☰): menunggu uji di Termux
+- v1.45 (menu ☰, ketuk luar menutup dropdown, halaman pindah): menunggu uji di Termux
