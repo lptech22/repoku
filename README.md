@@ -1,1 +1,49 @@
-# repoku
+# RepoKu
+
+Kelola repo GitHub langsung dari Termux, lewat menu. by LP Tech
+
+## Instalasi
+
+Salin satu baris ini ke Termux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh -o r.sh && bash r.sh && rm r.sh
+```
+
+Setelah selesai, ketik:
+
+```bash
+repoku
+```
+
+Agar bisa upload dari memori HP dan clone ke folder Download, jalankan sekali:
+
+```bash
+termux-setup-storage
+```
+
+## Fitur
+
+- Login GitHub dengan kode perangkat
+- Daftar, buat, clone, dan hapus repo
+- Jelajahi folder, lengkap dengan waktu perubahan terakhir
+- Edit dan hapus file, buat folder
+- Upload satu file, beberapa file sekaligus, atau satu folder
+- Update langsung dari menu
+
+## Tombol
+
+| Tombol | Fungsi |
+|---|---|
+| ↑ ↓ | Pilih |
+| Enter | Buka |
+| Esc | Kembali / batal |
+| Ctrl+O, Enter, Ctrl+X | Simpan dan keluar dari editor |
+
+## Update
+
+Pilih menu **Update**. Jika gagal, ulangi perintah instalasi.
+
+## Uninstall
+
+Pilih menu **Uninstall**. Repo hasil clone, login GitHub, dan paket tidak dihapus. Untuk logout, pilih **Logout** dulu.
