@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.41 by LP Tech
-VERSI="v1.41"
+# RepoKu v1.42 by LP Tech
+VERSI="v1.42"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -729,7 +729,7 @@ dialog,textarea{overscroll-behavior:contain}dialog::backdrop{touch-action:none}
 const $=id=>document.getElementById(id), key=location.hash.slice(1)||sessionStorage.k;
 sessionStorage.k=key; history.replaceState(history.state||{base:1},'',location.pathname);
 let repo=null, path='', items=[], grid=false, busy=false;
-const ICON={repo:'<svg viewBox="0 0 38 34"><path fill="#d8901c" d="M2 7a4 4 0 014-4h9l4 4h13a4 4 0 014 4v17a4 4 0 01-4 4H6a4 4 0 01-4-4z"/><path fill="#ffc83d" d="M2 14a4 4 0 014-4h26a4 4 0 014 4v14a4 4 0 01-4 4H6a4 4 0 01-4-4z"/><path fill="#ffe08a" d="M3 12.500a4 4 0 013-2.500h26a4 4 0 013 2.500z"/></svg>',
+const ICON={repo:'<svg viewBox="0 0 38 34" aria-hidden="true"><path fill="#7c5ce0" d="M10 2h20a2 2 0 012 2v24a2 2 0 01-2 2H10a4 4 0 01-4-4V6a4 4 0 014-4z"/><path fill="#fff" d="M10 24h19v4H10a2 2 0 010-4z"/><path fill="#ffc83d" d="M13 2h6v13l-3-3-3 3z"/></svg>',
 dir:'<svg viewBox="0 0 38 34"><path fill="#3fa9f5" d="M2 7a4 4 0 014-4h8l4 4h14a4 4 0 014 4v2H2z"/><rect x="2" y="10" width="34" height="22" rx="4" fill="#6cc4ff"/></svg>'};
 // ikon per format: warna + tanda; format lain memakai nama ekstensinya
 const JENIS={html:['#e44d26','HTML','htm'],css:['#1572b6','CSS','scss sass less'],js:['#e8b400','JS','mjs cjs'],ts:['#3178c6','TS'],
@@ -867,7 +867,7 @@ function draw(msg,fresh){
   let n=0;
   for(const i of shown){
     const row=el('div',0,'row'), dir=!repo||i.type=='dir', tx=el('div',i.name,'tx');
-    row.tabIndex=0; row.innerHTML=!repo?ICON.repo:dir?ICON.dir:fileIcon(i.name); row.style.setProperty('--n',Math.min(n++,12));
+    row.tabIndex=0; row.innerHTML=!repo?(i.private?ICON.repo.replace('</svg>','<circle cx="29" cy="26" r="8" fill="#f59e0b"/><path fill="none" stroke="#fff" stroke-width="1.6" d="M26.500 25v-2a2.500 2.500 0 015 0v2"/><rect x="25" y="25" width="8" height="5.500" rx="1.2" fill="#fff"/></svg>'):ICON.repo):dir?ICON.dir:fileIcon(i.name); row.style.setProperty('--n',Math.min(n++,12));
     const sm=el('small',info(i)); labels.set(i,sm); tx.append(sm); row.append(tx);
     if(!dir&&mime(i.name)&&i.size<=2097152){tunggu.set(row,i);lihatan.observe(row)}
     const open=()=>{if(!repo)go(i,'');else if(dir)go(repo,i.path);else if(mime(i.name))lihat(i);else edit(i)};
