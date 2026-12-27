@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.47 by LP Tech
-VERSI="v1.47"
+# RepoKu v1.48 by LP Tech
+VERSI="v1.48"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -698,6 +698,10 @@ body:has(#seleksi:not([hidden])) #toast{bottom:150px}
 #full .jalur{display:flex;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--sub);padding:0 6px}#full .jalur button{color:var(--blue);padding:6px 2px}#full .jalur b,#full .jalur span{padding:6px 3px;color:var(--fg)}
 #full .jelajah .row .centang{position:relative;margin-left:auto}#full .jelajah .row .centang::before{content:"";position:absolute;inset:-12px}
 .bar .petunjuk{flex:1;text-align:center;color:var(--sub);font-size:14px}
+#atas{display:flex;align-items:center;gap:8px;margin:0 4px 8px}#atas>#path,#atas>#count{flex:1;min-width:0;margin:0}
+#urut{margin-left:auto;padding:6px 2px;font-size:14px;color:var(--blue);white-space:nowrap}
+.menu-urut{position:fixed;z-index:3;width:170px;display:flex;flex-direction:column;background:var(--card);border-radius:18px;box-shadow:0 8px 30px #0005;overflow:hidden}
+.menu-urut button{padding:12px 16px;text-align:left;font-size:15px;color:var(--blue)}.menu-urut button+button{border-top:.5px solid var(--line)}.menu-urut [aria-checked=true]{font-weight:700}
 dialog .privat{background:#d97706;color:#fff}dialog .publik{background:#16803c;color:#fff}
 .row .thumb{width:38px;height:38px;flex:none;object-fit:cover;border-radius:8px;background:#7878801f}.grid .thumb{width:72px;height:64px}
 #toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:4;width:max-content;max-width:90%}
@@ -730,7 +734,7 @@ dialog,textarea{overscroll-behavior:contain}dialog::backdrop{touch-action:none}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><div id="akun"></div><button class="ic" id="reload" aria-label="Muat ulang"></button><button class="ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="ic" id="view" aria-label="Ganti tampilan"></button></header>
-<main><nav id="path" aria-label="Jalur folder" hidden></nav><p id="count"></p><div id="list"></div></main>
+<main><div id="atas"><nav id="path" aria-label="Jalur folder" hidden></nav><p id="count"></p><button id="urut" aria-haspopup="menu"></button></div><div id="list"></div></main>
 <footer><input class="glass" id="q" type="search" placeholder="Cari" aria-label="Cari"><button class="glass ic" id="add" aria-label="Tambah"></button></footer>
 <div id="seleksi" hidden></div><div id="full" hidden></div><dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div>
 <script>
@@ -814,6 +818,32 @@ function hapusPilihan(){
   ask('Hapus '+t.length+' item?','Folder dihapus beserta isinya. Semua dalam satu commit.','Hapus',()=>run('Menghapus',()=>commit(b,br,'Hapus '+t.length+' item',
     all=>all.filter(x=>x.type!='tree'&&t.some(p=>x.path==p||x.path.startsWith(p+'/'))).map(x=>({path:x.path,mode:x.mode,type:x.type,sha:null}))),'Terhapus'),'bad');
 }
+// urutan disimpan di cookie supaya tidak hilang saat nomor port berganti
+const URUT={az:'A–Z',za:'Z–A',baru:'Terbaru',lama:'Terlama'};
+let urut=(document.cookie.match(/(?:^|; )urut=(\w+)/)||[])[1]; if(!URUT[urut])urut='az';
+function susun(a,b){  // folder selalu di atas
+  const folder=repo?(b.type=='dir')-(a.type=='dir'):0; if(folder)return folder;
+  const nama=a.name.localeCompare(b.name,undefined,{numeric:true});
+  if(urut=='az'||urut=='za')return urut=='az'?nama:-nama;
+  const waktunya=i=>Date.parse((repo?i.when:i.pushed_at||i.updated_at)||0)||0, w=waktunya(a)-waktunya(b);
+  return (urut=='baru'?-w:w)||nama;
+}
+const teksUrut=()=>$('urut').textContent=URUT[urut]+' ▾';
+const tutupUrut=()=>document.querySelectorAll('.menu-urut,body>.tirai').forEach(e=>e.remove());
+function menuUrut(){
+  const r=$('urut').getBoundingClientRect(), m=el('div',0,'menu-urut'), t=tirai(tutupUrut);
+  t.style.zIndex=3; m.setAttribute('role','menu');
+  for(const [k,nama] of Object.entries(URUT)){
+    const x=tombol((k==urut?'✓ ':'')+nama,()=>{
+      tutupUrut(); urut=k; document.cookie='urut='+k+';max-age=31536000;path=/;SameSite=Strict'; teksUrut();
+      if(!$('reload').classList.contains('busy')&&items.length){items.sort(susun);draw(0,true)}
+    });
+    x.setAttribute('role','menuitemradio'); x.setAttribute('aria-checked',k==urut); m.append(x);
+  }
+  m.style.right=(document.documentElement.clientWidth-r.right)+'px'; m.style.top=(r.bottom+4)+'px';
+  document.body.append(t,m);
+}
+$('urut').onclick=menuUrut; teksUrut();
 async function load(){
   pilih=null; seleksi();
   const at=[repo,path]; jalur();
@@ -823,7 +853,7 @@ async function load(){
     if(repo){try{data=await api(base()+'/contents/'+enc(path)+ref())}catch(e){if(e.status!=404||path)throw e}}
     else for(let n=1;;n++){const d=await api('user/repos?affiliation=owner&sort=updated&per_page=100&page='+n);data.push(...d);if(d.length<100)break}
     if(at[0]!==repo||at[1]!==path)return;
-    items=repo?data.sort((a,b)=>(b.type=='dir')-(a.type=='dir')||a.name.localeCompare(b.name)):data;
+    items=data.sort(susun);
     draw(0,true); animate($('count'));
     if(repo)waktu(items,at);
   }catch(e){draw(e.message)}
@@ -851,6 +881,7 @@ async function waktu(list,at){  // commit terakhir tiap item, 5 sekaligus
     }
   };
   await Promise.all([1,2,3,4,5].map(worker));
+  if((urut=='baru'||urut=='lama')&&at[0]===repo&&at[1]===path){items.sort(susun);draw()}  // semua waktu sudah ada
 }
 function count(shown){
   const q=$('q').value, c=(f)=>items.filter(f).length;
@@ -1408,6 +1439,7 @@ function newFolder(){
 function go(r,p){repo=r;path=p;history.pushState({repo,path},'');load()}
 addEventListener('pointerdown',()=>{if(history.state?.base)history.pushState({repo:null,path:''},'')},true);
 addEventListener('popstate',e=>{
+  if(document.querySelector('.menu-urut')){tutupUrut();history.pushState({repo,path},'');return}
   if(full){
     if($('dlg').open){$('dlg').close();history.pushState(posisi(),'');return}
     if(full.naik?.()){history.pushState(posisi(),'');return}
