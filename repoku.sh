@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.31 by LP Tech
-VERSI="v1.31"
+# RepoKu v1.32 by LP Tech
+VERSI="v1.32"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -599,10 +599,8 @@ buka_langsung() {  # nama repo
 }
 
 web_ui() {
-  local token kunci lanjut=$REPOKU_KEY port=$REPOKU_PORT status
-  unset REPOKU_KEY REPOKU_PORT
-  kunci=${lanjut:-$(head -c 18 /dev/urandom | base64 | tr '+/' '-_')}
-  mkdir -p "$HOME/.cache/repoku"
+  local token kunci
+  kunci=$(head -c 18 /dev/urandom | base64 | tr '+/' '-_')
   kepala
   if ! command -v python3 >/dev/null; then
     gum confirm "Web UI butuh Python. Pasang sekarang?" --affirmative "Ya" --negative "Tidak" || return
@@ -610,26 +608,12 @@ web_ui() {
   fi
   token=$(gh auth token -h github.com 2>/dev/null) || { gagal "Login dulu"; jeda; return; }
   trap : INT  # Ctrl+C menghentikan server saja
-  GH_TOKEN=$token WEB_KEY=$kunci WEB_PORT=${port:-8765} WEB_LANJUT=$lanjut WEB_VERSI=$VERSI WEB_SUMBER=$SUMBER_UPDATE \
-    WEB_PORTFILE="$HOME/.cache/repoku/port" python3 - <<'REPOKU_PY'
-import os, re, sys, json, secrets, subprocess, tempfile, threading, urllib.request, urllib.error
+  GH_TOKEN=$token WEB_KEY=$kunci python3 - <<'REPOKU_PY'
+import os, re, json, secrets, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 TOKEN = os.environ["GH_TOKEN"]
 KEY = os.environ["WEB_KEY"]
-VERSI = os.environ["WEB_VERSI"]
-restart = False
-
-def terbaru():
-    with urllib.request.urlopen(os.environ["WEB_SUMBER"], timeout=60) as r:
-        isi = r.read()
-    m = re.search(rb'^VERSI="(v[0-9]+(?:\.[0-9]+)*)"', isi, re.M)
-    if not m:
-        raise ValueError("File update rusak")
-    return m.group(1).decode(), isi
-
-def angka(v):
-    return [int(x) for x in v[1:].split(".")]
 
 HTML = r'''<!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>RepoKu</title>
@@ -638,13 +622,14 @@ HTML = r'''<!doctype html><html lang="id"><head><meta charset="utf-8">
 html[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--fg:#fff;--sub:#98989f;--line:#54545880;--blue:#0091ff;--red:#ff4245;--glass:#2c2c2e99;--edge:#ffffff26}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.3 -apple-system,system-ui,Roboto,sans-serif}
-main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top) + 72px) 16px 120px}
+main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top) + 82px) 16px 120px}
 button,input,textarea{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer}
 h1{font-size:34px;margin:8px 0 14px;overflow-wrap:anywhere}
 .glass{background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 1px var(--edge),0 8px 30px #0002;border-radius:99px}
 header,footer{position:fixed;left:0;right:0;max-width:720px;margin:auto;padding:0 16px;display:flex;gap:10px;z-index:2}
-header{top:calc(env(safe-area-inset-top) + 12px)}#update{margin-left:auto}#update[hidden]+#reload{margin-left:auto}#update.new{position:relative}#update.new::after{content:"";position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+header{top:0;max-width:none;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 10px) max(12px,calc(50% - 348px)) 10px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border-bottom:.5px solid var(--line)}
+header .ic{width:42px;height:42px;border-radius:50%;background:#7878801f}
 footer{bottom:calc(env(safe-area-inset-bottom) + 14px)}
 .ic{width:46px;height:46px;flex:none;display:grid;place-items:center;padding:0}
 [hidden]{display:none!important}
@@ -687,21 +672,24 @@ h1.enter,#count.enter{animation:in .35s backwards}
 #reload.busy svg{animation:spin .8s linear infinite}
 .sk{height:62px;margin:8px;border-radius:18px;grid-column:1/-1;background:linear-gradient(100deg,#7878801c 30%,#78788040 50%,#7878801c 70%) 0/300% 100%;animation:shim 1.3s linear infinite}
 @keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
-#count{margin:-8px 4px 14px;color:var(--sub);font-size:15px}
+#count{margin:0 4px 14px;color:var(--sub);font-size:15px}
 #theme{position:relative}#theme svg{grid-area:1/1;transition:opacity .4s,transform .7s cubic-bezier(.2,.8,.2,1)}
 #theme .moon,html[data-theme=dark] #theme .sun{opacity:0;transform:rotate(-90deg) scale(.5)}
 html[data-theme=dark] #theme .moon{opacity:1;transform:none}
 #pin{position:absolute;left:50%;top:50%;width:1px;height:1px;view-transition-name:theme-pin;pointer-events:none}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){clip-path:circle(0 at 0 0)}
-#akun{display:flex;align-items:center;gap:8px;margin:0;color:var(--sub);font-size:15px}
-#akun img{width:28px;height:28px;border-radius:50%}
+#akun{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0 4px}
+#akun img{width:38px;height:38px;flex:none;border-radius:50%}
+#akun div{min-width:0}
+#akun b,#akun small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#akun b{font-size:16px}#akun small{color:var(--sub);font-size:13px}
 html:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
 dialog,textarea{overscroll-behavior:contain}dialog::backdrop{touch-action:none}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><button class="glass ic" id="back" aria-label="Kembali"></button><button class="glass ic" id="update" aria-label="Update RepoKu"></button><button class="glass ic" id="reload" aria-label="Muat ulang"></button><button class="glass ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="glass ic" id="view" aria-label="Ganti tampilan"></button></header>
-<main><p id="akun" hidden></p><h1 id="title"></h1><p id="count"></p><div id="list"></div></main>
+<header><button class="ic" id="back" aria-label="Kembali"></button><div id="akun"></div><button class="ic" id="reload" aria-label="Muat ulang"></button><button class="ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="ic" id="view" aria-label="Ganti tampilan"></button></header>
+<main><h1 id="title" hidden></h1><p id="count"></p><div id="list"></div></main>
 <footer><input class="glass" id="q" type="search" placeholder="Cari" aria-label="Cari"><button class="glass ic" id="add" aria-label="Tambah"></button></footer>
 <dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div><input type="file" id="up" multiple hidden><input type="file" id="updir" webkitdirectory hidden>
 <script>
@@ -709,15 +697,33 @@ const $=id=>document.getElementById(id), key=location.hash.slice(1)||sessionStor
 sessionStorage.k=key; history.replaceState(history.state||{base:1},'',location.pathname);
 let repo=null, path='', items=[], grid=false, busy=false;
 const ICON={repo:'<svg viewBox="0 0 38 34"><path fill="#d8901c" d="M2 7a4 4 0 014-4h9l4 4h13a4 4 0 014 4v17a4 4 0 01-4 4H6a4 4 0 01-4-4z"/><path fill="#ffc83d" d="M2 14a4 4 0 014-4h26a4 4 0 014 4v14a4 4 0 01-4 4H6a4 4 0 01-4-4z"/><path fill="#ffe08a" d="M3 12.500a4 4 0 013-2.500h26a4 4 0 013 2.500z"/></svg>',
-dir:'<svg viewBox="0 0 38 34"><path fill="#3fa9f5" d="M2 7a4 4 0 014-4h8l4 4h14a4 4 0 014 4v2H2z"/><rect x="2" y="10" width="34" height="22" rx="4" fill="#6cc4ff"/></svg>',
-file:'<svg viewBox="0 0 38 34"><path fill="#fff" stroke="#999" d="M9 1.5h14l7 7V30a2.5 2.5 0 01-2.500 2.500h-18A2.500 2.500 0 017 30V4a2.500 2.500 0 012-2.500z"/><path stroke="#bbb" d="M12 14h13M12 19h13M12 24h9"/></svg>'};
+dir:'<svg viewBox="0 0 38 34"><path fill="#3fa9f5" d="M2 7a4 4 0 014-4h8l4 4h14a4 4 0 014 4v2H2z"/><rect x="2" y="10" width="34" height="22" rx="4" fill="#6cc4ff"/></svg>'};
+// ikon per format: warna + tanda; format lain memakai nama ekstensinya
+const JENIS={html:['#e44d26','HTML','htm'],css:['#1572b6','CSS','scss sass less'],js:['#e8b400','JS','mjs cjs'],ts:['#3178c6','TS'],
+jsx:['#0fa3c7','JSX','tsx'],json:['#7b61c9','{ }'],md:['#34495e','MD','markdown'],py:['#2b6ca3','PY'],sh:['#2f8f46','>_','bash zsh'],
+txt:['#7d8590','TXT','log'],yml:['#c2410c','YML','yaml toml ini conf env properties'],xml:['#0f766e','XML'],php:['#6e72b8','PHP'],
+java:['#c96a12','JAVA','jar'],kt:['#8b3fd1','KT','kts gradle'],c:['#53679e','C','h'],cpp:['#00599c','C++','cc hpp'],go:['#0092b8','GO'],
+rs:['#9c4a1f','RS'],sql:['#b83280','SQL','db sqlite'],csv:['#1d7a46','CSV','tsv xls xlsx'],doc:['#2b579a','DOC','docx'],
+pdf:['#d32f2f','PDF'],apk:['#3a9d5d','APK'],git:['#e0533d','GIT','gitignore gitattributes gitmodules gitkeep'],
+img:['#0d9488','<path d="M11 28l6-8 4 5 3-3 4 6z"/><circle cx="23" cy="17" r="2.5"/>','png jpg jpeg gif webp svg ico bmp'],
+zip:['#8d6e3f','<path d="M17 13h4v3h-4zM19 16h4v3h-4zM17 19h4v3h-4zM19 22h4v3h-4z"/>','rar 7z tar gz xz'],
+audio:['#d6336c','<path d="M17 25V15l10-2v10h-2v-7l-6 1.2V25z"/><circle cx="16.500" cy="25" r="3"/><circle cx="24.500" cy="23" r="3"/>','mp3 wav ogg m4a flac'],
+video:['#6741d9','<path d="M15 14l12 8-12 8z"/>','mp4 mkv webm mov avi']};
+const EXT={};
+for(const [k,[,,lain]] of Object.entries(JENIS))for(const e of [k,...(lain?lain.split(' '):[])])EXT[e]=JENIS[k];
+function fileIcon(name){
+  const ext=name.includes('.')?name.split('.').pop().toLowerCase():'';
+  const [warna,tanda]=EXT[ext]||['#8a8a8e',ext.replace(/[^a-z0-9]/g,'').slice(0,4).toUpperCase()];
+  const isi=tanda.startsWith('<path')?'<g fill="#fff">'+tanda+'</g>':tanda?'<text x="19" y="26" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700" font-size="'+(tanda.length>3?7.5:tanda.length>2?9:11)+'">'+tanda.replace('>','&gt;')+'</text>':'<path stroke="#fff" stroke-width="2" d="M12 16h13M12 21h13M12 26h9"/>';
+  return '<svg viewBox="0 0 38 34" aria-hidden="true"><path fill="'+warna+'" d="M9 1h14l8 8v21a3 3 0 01-3 3H9a3 3 0 01-3-3V4a3 3 0 013-3z"/><path fill="#fff" opacity=".45" d="M23 1l8 8h-6a2 2 0 01-2-2z"/>'+isi+'</svg>';
+}
 const PATH={back:'<path d="M15 5l-7 7 7 7"/>',reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
 moon:'<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
 grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>',
-add:'<path d="M12 5v14M5 12h14"/>',update:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',more:'<path stroke-width="3.500" d="M5 12h.010M12 12h.010M19 12h.010"/>'};
+add:'<path d="M12 5v14M5 12h14"/>',more:'<path stroke-width="3.500" d="M5 12h.010M12 12h.010M19 12h.010"/>'};
 const icon=(e,n)=>e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+PATH[n]+'</svg>';
-for(const [id,n] of [['back','back'],['reload','reload'],['view','grid'],['add','add'],['update','update']])icon($(id),n);
+for(const [id,n] of [['back','back'],['reload','reload'],['view','grid'],['add','add']])icon($(id),n);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e};
 const toast=t=>{
   const e=$('toast'), wait=t.endsWith('…')||t.startsWith('Mengupload ');
@@ -732,8 +738,8 @@ async function api(p,method='GET',body,raw){
 const enc=p=>p.split('/').map(encodeURIComponent).join('/'), base=()=>'repos/'+repo.full_name, cur=n=>path?path+'/'+n:n;
 const ref=()=>'?ref='+encodeURIComponent(repo.default_branch);
 async function load(){
-  const at=[repo,path]; $('title').textContent=repo?path.split('/').pop()||repo.name:'RepoKu';
-  $('back').hidden=!repo; $('akun').hidden=$('update').hidden=!!repo; $('q').value=''; items=[]; animate($('title')); draw('Memuat…');
+  const at=[repo,path]; $('title').textContent=repo?path.split('/').pop()||repo.name:''; $('title').hidden=!repo;
+  $('back').hidden=!repo; $('q').value=''; items=[]; animate($('title')); draw('Memuat…');
   try{
     let data=[];
     if(repo){try{data=await api(base()+'/contents/'+enc(path)+ref())}catch(e){if(e.status!=404||path)throw e}}
@@ -784,7 +790,7 @@ function draw(msg,fresh){
   let n=0;
   for(const i of shown){
     const row=el('div',0,'row'), dir=!repo||i.type=='dir', tx=el('div',i.name,'tx');
-    row.tabIndex=0; row.innerHTML=ICON[!repo?'repo':dir?'dir':'file']; row.style.setProperty('--n',Math.min(n++,12));
+    row.tabIndex=0; row.innerHTML=!repo?ICON.repo:dir?ICON.dir:fileIcon(i.name); row.style.setProperty('--n',Math.min(n++,12));
     const sm=el('small',info(i)); labels.set(i,sm); tx.append(sm); row.append(tx);
     const open=()=>{if(!repo)go(i,'');else if(dir)go(repo,i.path);else edit(i)};
     row.onclick=open;
@@ -959,35 +965,10 @@ $('theme').onclick=()=>{
   vt.finished.finally(()=>switching=false);
 };
 api('user').then(u=>{
-  const img=el('img'); img.src=u.avatar_url; img.alt='';
-  $('akun').replaceChildren(img,el('span',u.name?u.name+' (@'+u.login+')':'@'+u.login));
+  const img=el('img'), tx=el('div'); img.src=u.avatar_url; img.alt='';
+  tx.append(el('b',u.name||u.login),el('small','@'+u.login));
+  $('akun').replaceChildren(img,tx);
 }).catch(()=>{});
-async function upd(method='GET'){
-  const r=await fetch('/update',{method,headers:{'X-Key':key}}), d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.message||'Gagal cek update');
-  $('update').classList.toggle('new',d.ada&&method=='GET'); return d;
-}
-$('update').onclick=async()=>{
-  if(busy)return toast('Tunggu proses sebelumnya');
-  toast('Memeriksa update…');
-  try{
-    const d=await upd(); toast('');
-    if(!d.ada)return toast('Sudah versi terbaru ('+d.versi+')');
-    ask('Update RepoKu?',d.versi+' ke '+d.baru+'. Server akan menyala ulang.','Update',async()=>{
-      busy=true; toast('Memasang update…');
-      try{
-        await upd('POST');
-        for(let k=0;k<30;k++){
-          await new Promise(ok=>setTimeout(ok,1000));
-          try{if((await upd()).versi===d.baru)return location.reload()}catch(e){}
-        }
-        toast('Belum tersambung. Cek Termux, lalu ketik rkweb.');
-      }catch(e){toast(e.message)}
-      busy=false;
-    });
-  }catch(e){toast(e.message)}
-};
-upd().catch(()=>{});
 repo=history.state?.repo||null; path=history.state?.path||'';
 load();
 </script></body></html>'''
@@ -1003,26 +984,6 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def update(self):
-        global restart
-        try:
-            baru, isi = terbaru()
-            ada = angka(baru) > angka(VERSI)
-            if self.command == "POST" and ada:
-                with tempfile.TemporaryDirectory() as d:
-                    f = os.path.join(d, "repoku.sh")
-                    with open(f, "wb") as out:
-                        out.write(isi)
-                    for cmd in (["bash", "-n", f], ["bash", f]):
-                        if subprocess.run(cmd, stdin=subprocess.DEVNULL, timeout=240).returncode:
-                            raise ValueError("Update gagal, coba lewat menu Termux")
-                restart = True
-            self.reply(200, json.dumps({"versi": VERSI, "baru": baru, "ada": ada}).encode())
-        except Exception as e:
-            self.reply(502, json.dumps({"message": str(e) if isinstance(e, ValueError) else "Gagal mengunduh update. Cek internet."}).encode())
-        if restart:
-            threading.Thread(target=self.server.shutdown).start()
-
     def handle_any(self):
         port = self.server.server_address[1]
         if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
@@ -1030,8 +991,6 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/" and self.command == "GET":
             return self.reply(200, HTML.encode(), "text/html; charset=utf-8")
         key_ok = secrets.compare_digest(self.headers.get("X-Key", "").encode(), KEY.encode())
-        if self.path == "/update" and self.command in ("GET", "POST") and key_ok:
-            return self.update()
         p = self.path[4:]
         route = p.split("?")[0]
         ok = self.path.startswith("/gh/") and ".." not in route and (
@@ -1055,29 +1014,20 @@ class H(BaseHTTPRequestHandler):
     do_GET = do_PUT = do_POST = do_PATCH = do_DELETE = handle_any
 
 try:
-    server = ThreadingHTTPServer(("127.0.0.1", int(os.environ["WEB_PORT"])), H)
+    server = ThreadingHTTPServer(("127.0.0.1", 8765), H)
 except OSError:
     server = ThreadingHTTPServer(("127.0.0.1", 0), H)
 url = f"http://127.0.0.1:{server.server_address[1]}/#{KEY}"
 print("Web UI aktif:", url)
 print("Ctrl+C untuk berhenti")
-with open(os.environ["WEB_PORTFILE"], "w") as f:
-    f.write(str(server.server_address[1]))
-if not os.environ.get("WEB_LANJUT"):
-    os.system(f"termux-open-url '{url}' 2>/dev/null")
+os.system(f"termux-open-url '{url}' 2>/dev/null")
 try:
     server.serve_forever()
 except KeyboardInterrupt:
     print("\nWeb UI berhenti")
 server.server_close()
-if restart:
-    sys.exit(42)
 REPOKU_PY
-  status=$?
   trap - INT
-  if [ $status = 42 ]; then  # habis update: jalankan versi baru
-    REPOKU_KEY=$kunci REPOKU_PORT=$(cat "$HOME/.cache/repoku/port") exec "$PREFIX/bin/repoku" --web
-  fi
   jeda
 }
 
