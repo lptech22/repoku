@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.17 by LP Tech
-VERSI="v1.17"
+# RepoKu v1.18 by LP Tech
+VERSI="v1.18"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -40,6 +40,7 @@ export GUM_CHOOSE_CURSOR_FOREGROUND=212 GUM_CHOOSE_HEADER_FOREGROUND=245
 export GUM_INPUT_CURSOR_FOREGROUND=212 GUM_CONFIRM_SELECTED_BACKGROUND=212
 kotak() { gum style --border rounded --border-foreground 212 --padding "0 2" "$@"; }
 jeda()  { echo; read -rp "Enter untuk kembali" _; }
+pulang() { exec "$0"; }  # ke halaman awal
 
 tengah() {  # teks, lebar, warna
   local pad=$(( ($2 - ${#1}) / 2 ))
@@ -118,8 +119,9 @@ daftar_repo() {
     data=$(muat "Memuat daftar repo..." gh repo list --limit 200 --json name,visibility -q '.[] | "\(.name)  [\(.visibility | ascii_downcase)]"') || { gagal "Gagal memuat (cek internet)"; jeda; return; }
     kepala
     [ -n "$data" ] || { echo "Belum ada repo."; jeda; return; }
-    pilih=$( { echo "$data"; echo "← Kembali"; } | gum choose --height 12 --header "Pilih repo") || return
+    pilih=$( { echo "$data"; echo "← Kembali"; echo "⌂ Home"; } | gum choose --height 12 --header "Pilih repo") || return
     [ "$pilih" = "← Kembali" ] && return
+    [ "$pilih" = "⌂ Home" ] && pulang
     menu_repo "${pilih%% *}"
   done
 }
@@ -157,7 +159,7 @@ pilih_sumber() {  # hasil di array SUMBER
     printf '%s\n' "$layar"
     lebar=$(stty size 2>/dev/null </dev/tty | cut -d' ' -f2)
     [[ $lebar =~ ^[1-9][0-9]*$ ]] || lebar=40
-    ITEM=("✕ Batal" "[Upload folder ini]" "[Pilih beberapa file]")
+    ITEM=("✕ Batal" "[Upload folder ini]" "[Pilih beberapa file]" "⌂ Home")
     LABEL=("${ITEM[@]}"); TAMPIL=("${ITEM[@]}")
     if [ -n "$mode" ]; then
       jumlah=0
@@ -189,6 +191,7 @@ pilih_sumber() {  # hasil di array SUMBER
     fi
     case "$p" in
       "✕ Batal") return 1 ;;
+      "⌂ Home") pulang ;;
       "[Upload folder ini]") SUMBER=("$di"); return 0 ;;
       "[Pilih beberapa file]")
         if [ -n "$mode" ]; then mode=""; tandai=(); else mode=1; fi ;;
@@ -226,8 +229,9 @@ upload() {
   local tujuan nama
   pilih_sumber || return
   siap_repo "$1" || return
-  tujuan=$( { echo "/ (utama)"; cd "$DIR" && find . -mindepth 1 -name .git -prune -o -type d -print | sed 's|^\./||' | sort; } |
+  tujuan=$( { echo "/ (utama)"; echo "⌂ Home"; cd "$DIR" && find . -mindepth 1 -name .git -prune -o -type d -print | sed 's|^\./||' | sort; } |
     gum choose --height 12 --header "Simpan ke folder") || return
+  [ "$tujuan" = "⌂ Home" ] && pulang
   [ "$tujuan" = "/ (utama)" ] && tujuan="."
   if [ -n "$(muat "Memeriksa ukuran..." find "${SUMBER[@]}" -type f -size +100M 2>/dev/null | head -n1)" ]; then
     gagal "Ada file lebih dari 100 MB"; jeda; return
@@ -288,7 +292,7 @@ susun_isi() {  # folder; hasil di array NAMA_ISI, LABEL, TAMPIL
   ((lebar -= 3))  # ruang kursor gum
   printf -v sekarang '%(%s)T' -1
   isi=$(ls -1Ap "$DIR/$1" | grep -vx '\.git/' | sort -f)
-  NAMA_ISI=("← Kembali"); LABEL=("← Kembali"); TAMPIL=("← Kembali")
+  NAMA_ISI=("← Kembali" "⌂ Home"); LABEL=("${NAMA_ISI[@]}"); TAMPIL=("${NAMA_ISI[@]}")
   while IFS= read -r n; do
     [ -n "$n" ] || continue
     w=""; t=${ubah["$n"]}
@@ -351,6 +355,7 @@ lihat_file() {
     if pilih_isi "$1/$di"; then f=${NAMA_ISI[POS]}; else f="← Kembali"; fi
     case "$f" in
       "← Kembali") [ -n "$di" ] || return; naik; continue ;;
+      "⌂ Home") pulang ;;
       */) di="$di$f"; continue ;;
     esac
     f="$di$f"
@@ -376,13 +381,14 @@ menu_repo() {
   local pilih
   while true; do
     kepala; kotak "$1"
-    pilih=$(gum choose "Lihat / edit file" "Upload" "Buat folder" "Clone ke HP" "Hapus repo" "← Kembali") || return
+    pilih=$(gum choose "Lihat / edit file" "Upload" "Buat folder" "Clone ke HP" "Hapus repo" "← Kembali" "⌂ Home") || return
     case "$pilih" in
       "Lihat / edit file") lihat_file "$1" ;;
       "Upload")      upload "$1" ;;
       "Buat folder") buat_folder "$1" ;;
       "Clone ke HP") clone_repo "$1" ;;
       "Hapus repo")  hapus_repo "$1" && return ;;
+      "⌂ Home")      pulang ;;
       *) return ;;
     esac
   done
@@ -463,6 +469,7 @@ Kembali   : tombol Esc
 
 Login   : salin kode, tempel di browser
 Repo    : Daftar repo, lalu pilih repo
+Cepat   : ketik repoku nama-repo
 Upload  : pilih file/folder dari HP
 Edit    : Ctrl+O, Enter, Ctrl+X
 Clone   : tersimpan di folder RepoKu
@@ -506,12 +513,23 @@ copot() {
   gagal "Gagal menghapus"; jeda
 }
 
+buka_langsung() {  # nama repo
+  local repo
+  kepala
+  sudah_login || { gagal "Login dulu lewat menu Login GitHub"; jeda; return; }
+  butuh_nama || return
+  repo=$(muat "Membuka repo..." gh repo view "$NAMA/$1" --json name -q .name 2>/dev/null) ||
+    { gagal "Repo $1 tidak ditemukan"; jeda; return; }
+  menu_repo "$repo"
+}
+
 utama() {
   local c pilih
   for c in git gh gum curl; do
     command -v "$c" >/dev/null || { echo "Jalankan: pkg install $c"; exit 1; }
   done
   ambil_nama
+  [ -z "$1" ] || buka_langsung "$1"
   while true; do
     kepala
     if sudah_login; then
@@ -532,4 +550,4 @@ utama() {
   done
 }
 
-if [ "$(basename "$0")" = "repoku" ]; then utama; else pasang; fi
+if [ "$(basename "$0")" = "repoku" ]; then utama "$@"; else pasang; fi
