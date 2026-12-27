@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.37 by LP Tech
-VERSI="v1.37"
+# RepoKu v1.38 by LP Tech
+VERSI="v1.38"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -667,7 +667,7 @@ html:has(#full:not([hidden])){overflow:hidden}
 .bar .ikon{width:44px;flex:none;padding:0;display:grid;place-items:center}.ikon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .bar button{min-height:44px;padding:0 14px;white-space:nowrap;border-radius:99px;font-weight:600;color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
 .bar .go{background:var(--blue);color:#fff}.bar .bad{background:var(--red);color:#fff}.bar .batal{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}.bar.bawah button{flex:1}
-.kode{flex:1;min-height:0;display:flex;background:var(--card);border-radius:20px;overflow:hidden;font:13px/20px ui-monospace,monospace}
+.kode{flex:1;min-height:0;display:flex;background:var(--card);border-radius:20px;overflow:hidden;font:var(--fs,13px)/1.54 ui-monospace,monospace;-webkit-text-size-adjust:none;text-size-adjust:none}
 .kode pre{margin:0;padding:10px 8px 60px;text-align:right;color:var(--sub);font:inherit;overflow:hidden;border-right:.5px solid var(--line);user-select:none}
 .kode textarea{flex:1;min-width:0;padding:10px;font:inherit;white-space:pre;resize:none;outline:0;overscroll-behavior:contain}
 .foto{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;color:var(--sub)}.foto img{max-width:100%;max-height:100%}
@@ -676,6 +676,10 @@ html:has(#full:not([hidden])){overflow:hidden}
 .row.dipilih{background:color-mix(in srgb,var(--blue) 18%,transparent)}.row .centang{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line);margin-right:8px;display:grid;place-items:center;color:#fff;font-size:14px}.row.dipilih .centang{background:var(--blue);border-color:var(--blue)}
 #seleksi .bar{justify-content:space-between}
 #seleksi{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2}
+.kode.desktop textarea{touch-action:pan-x pan-y}
+.pop,.zoom{position:fixed;z-index:1;display:flex;background:var(--card);box-shadow:0 4px 18px #0005;border-radius:12px;overflow:hidden}
+.pop button,.zoom button{padding:10px 12px;font-size:14px;white-space:nowrap}.pop button+button,.zoom button+button{border-left:.5px solid var(--line)}.pop .bad{color:var(--red)}
+.zoom{right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px)}.zoom button{min-width:44px}
 .row .thumb{width:38px;height:38px;flex:none;object-fit:cover;border-radius:8px;background:#7878801f}.grid .thumb{width:72px;height:64px}
 #toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:4;width:max-content;max-width:90%}
 #toast{transition:opacity .25s,translate .3s}
@@ -735,7 +739,7 @@ function fileIcon(name){
   const isi=tanda.startsWith('<path')?'<g fill="#fff">'+tanda+'</g>':tanda?'<text x="19" y="26" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700" font-size="'+(tanda.length>3?7.5:tanda.length>2?9:11)+'">'+tanda.replace('>','&gt;')+'</text>':'<path stroke="#fff" stroke-width="2" d="M12 16h13M12 21h13M12 26h9"/>';
   return '<svg viewBox="0 0 38 34" aria-hidden="true"><path fill="'+warna+'" d="M9 1h14l8 8v21a3 3 0 01-3 3H9a3 3 0 01-3-3V4a3 3 0 013-3z"/><path fill="#fff" opacity=".45" d="M23 1l8 8h-6a2 2 0 01-2-2z"/>'+isi+'</svg>';
 }
-const PATH={salin:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>',mata:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',kode:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',pensil:'<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
+const PATH={simpan:'<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',desktop:'<path d="M3 5h18v11H3zM9 20h6M12 16v4"/>',hp:'<path d="M7 3h10v18H7zM11 18h2"/>',salin:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>',mata:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',kode:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',pensil:'<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
 moon:'<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
 grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>',
@@ -1026,19 +1030,42 @@ async function edit(i,dariMenu){  // dari daftar: preview; dari menu: langsung e
     toast('Tersalin');
   };
   const ganti=(v,a,z)=>{t.setRangeText(v,a,z,'end');nomor();t.focus()};
-  t.oncontextmenu=e=>{  // tekan lama pada kode saat mode edit
+  let pop=null;
+  const tutupPop=()=>{pop?.remove();pop=null};
+  t.oncontextmenu=e=>{  // tekan lama saat mode edit: menu kecil di dekat jari
     if(t.readOnly)return;
-    e.preventDefault();
-    const a=t.selectionStart, z=t.selectionEnd;  // dicatat sebelum menu terbuka
-    sheet('Teks',[
-      ['Pilih semua',()=>{t.focus();t.select()}],
-      ['Tempel',async()=>{try{ganti(await navigator.clipboard.readText(),a,z)}catch(x){toast('Izinkan akses papan klip di browser')}}],
-      ['Kosongkan',()=>ask('Kosongkan isi?','File di GitHub baru berubah setelah Simpan.','Kosongkan',()=>ganti('',0,t.value.length),'bad'),'bad']]);
+    e.preventDefault(); tutupPop();
+    const item=(label,fn,cls)=>{const x=tombol(label,()=>{tutupPop();fn()},cls);x.onpointerdown=v=>v.preventDefault();return x};  // fokus dan seleksi tetap
+    pop=el('div',0,'pop');
+    pop.append(item('Pilih semua',()=>{t.focus();t.select()}),
+      item('Salin',async()=>{const x=t.value.slice(t.selectionStart,t.selectionEnd)||t.value;try{await navigator.clipboard.writeText(x);toast('Tersalin')}catch(v){toast('Gagal menyalin')}}),
+      item('Tempel',async()=>{const a=t.selectionStart,z=t.selectionEnd;try{ganti(await navigator.clipboard.readText(),a,z)}catch(v){toast('Izinkan akses papan klip di browser')}}),
+      item('Kosongkan',()=>ask('Kosongkan isi?','File di GitHub baru berubah setelah Simpan.','Kosongkan',()=>ganti('',0,t.value.length),'bad'),'bad'));
+    $('full').append(pop);
+    const w=pop.offsetWidth, h=pop.offsetHeight;
+    pop.style.left=Math.max(8,Math.min(e.clientX-w/2,innerWidth-w-8))+'px';
+    pop.style.top=(e.clientY-h-16>8?e.clientY-h-16:e.clientY+24)+'px';
   };
+  t.onpointerdown=tutupPop;
+  t.oninput=()=>{tutupPop();nomor()}; t.onscroll=()=>{tutupPop();no.scrollTop=t.scrollTop};
+  // mode desktop: huruf diperkecil supaya baris panjang terlihat, bisa zoom
+  let desktop=false, fs=8, jarak=0;
+  const zoom=el('div',0,'zoom');
+  const ukur=v=>{fs=Math.max(5,Math.min(24,v));kode.style.setProperty('--fs',desktop?fs+'px':'13px');no.scrollTop=t.scrollTop};
+  const kecil=tombol('−',()=>ukur(Math.round(fs)-1)), besar=tombol('+',()=>ukur(Math.round(fs)+1));
+  kecil.setAttribute('aria-label','Perkecil'); besar.setAttribute('aria-label','Perbesar'); zoom.append(kecil,besar);
+  const rentang=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  t.ontouchstart=e=>{if(e.touches.length==2){jarak=rentang(e);tutupPop()}};
+  t.addEventListener('touchmove',e=>{
+    if(!desktop||e.touches.length!=2||!jarak)return;
+    e.preventDefault(); const d=rentang(e); ukur(fs*d/jarak); jarak=d;
+  },{passive:false});
   const nama=()=>el('b',i.name), tSalin=()=>ikon('salin','Salin',salin);
   const modeEdit=()=>{
-    t.readOnly=false;
-    $('full').replaceChildren(bar('',nama(),tSalin(),tombol('Simpan',simpan,'go')),kode);
+    t.readOnly=false; tutupPop(); kode.classList.toggle('desktop',desktop); ukur(fs);
+    const mode=ikon(desktop?'hp':'desktop',desktop?'Mode biasa':'Mode desktop',()=>{desktop=!desktop;modeEdit();toast(desktop?'Mode desktop: cubit untuk zoom':'Mode biasa')});
+    const s=ikon('simpan','Simpan',simpan); s.classList.add('go');
+    $('full').replaceChildren(bar('',nama(),mode,s),kode,...(desktop?[zoom]:[]));
   };
   layar(()=>baru||t.value!==awal);
   if(dariMenu)return modeEdit();
