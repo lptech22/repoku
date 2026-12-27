@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.44 by LP Tech
-VERSI="v1.44"
+# RepoKu v1.45 by LP Tech
+VERSI="v1.45"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -674,10 +674,10 @@ html:has(#full:not([hidden])){overflow:hidden}
 .md{flex:1;min-height:0;width:100%;border:0;border-radius:20px;background:var(--card)}
 .riwayat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}.riwayat button{text-align:left;padding:12px 16px;border-radius:18px;background:var(--card);overflow-wrap:anywhere}.riwayat small{display:block;color:var(--sub)}
 .row.dipilih{background:color-mix(in srgb,var(--blue) 18%,transparent)}.row .centang{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line);margin-right:8px;display:grid;place-items:center;color:#fff;font-size:14px}.row.dipilih .centang{background:var(--blue);border-color:var(--blue)}
-#seleksi{display:flex;flex-direction:column;gap:8px}#seleksi[hidden]{display:none}#seleksi .bar .tengah{flex:1}
+#seleksi{display:flex;flex-direction:column;gap:8px}#seleksi[hidden]{display:none}.bar .tengah{flex:1}
 #seleksi .jumlah{align-self:center;padding:5px 14px;border-radius:99px;background:var(--card);box-shadow:0 2px 10px #0003;font-size:14px}
 .tirai{position:fixed;inset:0;z-index:1;touch-action:none}
-#seleksi .bar{backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8)}
+#seleksi .bar,.bar.dock{backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8)}
 .menu-pilih{position:relative;z-index:2;align-self:flex-end;width:min(220px,100%);margin-right:max(0px,calc(50% - 348px));display:flex;flex-direction:column;background:var(--card);border-radius:18px;box-shadow:0 8px 30px #0005;overflow:hidden}
 .menu-pilih button{padding:14px 18px;text-align:left;color:var(--blue);font-weight:600}.menu-pilih button+button{border-top:.5px solid var(--line)}.menu-pilih .bad{color:var(--red)}
 #seleksi{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2}
@@ -760,7 +760,7 @@ const PATH={simpan:'<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',desktop
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
 moon:'<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
 grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>',
-add:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',more:'<path stroke-width="3.500" d="M5 12h.010M12 12h.010M19 12h.010"/>'};
+add:'<path d="M12 5v14M5 12h14"/>',pindah:'<path d="M3 5h6l2 3h10v11H3zM8 13.500h8M13 10.500l3 3-3 3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',more:'<path stroke-width="3.500" d="M5 12h.010M12 12h.010M19 12h.010"/>'};
 const icon=(e,n)=>e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+PATH[n]+'</svg>';
 for(const [id,n] of [['reload','reload'],['view','grid'],['add','add']])icon($(id),n);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e};
@@ -956,7 +956,7 @@ async function pilihTujuan(paths){  // penjelajah folder seperti file manager
   let semua;
   try{semua=await semuaIsi()}catch(e){return toast(e.message)}
   if(repo!==punya||path!==asal||full)return;
-  const jalurNav=el('div',0,'jalur'), daftar=el('div',0,'jelajah'), bawah=el('div',0,'bar bawah');
+  const jalurNav=el('div',0,'jalur'), daftar=el('div',0,'jelajah'), bawah=el('div',0,'bar dock');
   const judul=paths.length>1?'Pindahkan '+paths.length+' item':'Pindahkan '+paths[0].split('/').pop();
   let di=asal;
   const gabung=n=>di?di+'/'+n:n, naik=()=>di.split('/').slice(0,-1).join('/');
@@ -994,8 +994,9 @@ async function pilihTujuan(paths){  // penjelajah folder seperti file manager
     }));
     if(!isi.length)daftar.append(el('div','Folder kosong','empty'));
     daftar.scrollTop=0;
-    const ok=tombol('Pindah ke sini',sini,'go'); ok.style.opacity=di==asal?.45:1;
-    bawah.replaceChildren(tombol('Batal',()=>tutup(),'batal'),tombol('Folder baru',folderBaru),ok);
+    const silang=ikon('x','Batal',()=>tutup()), ok=ikon('pindah','Pindah ke sini',sini);
+    silang.classList.add('batal'); ok.classList.add('go'); ok.style.opacity=di==asal?.45:1;
+    bawah.replaceChildren(silang,tombol('Folder baru',folderBaru,'tengah'),ok);
   }
   layar(()=>false,bar('',el('b',judul)),jalurNav,daftar,bawah);
   full.naik=()=>{if(!di)return false;buka(naik());return true};  // tombol kembali HP naik satu folder
