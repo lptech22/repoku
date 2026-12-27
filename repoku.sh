@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.36 by LP Tech
-VERSI="v1.36"
+# RepoKu v1.37 by LP Tech
+VERSI="v1.37"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -662,15 +662,20 @@ dialog.alert{margin:auto;max-width:320px;padding:14px}
 .pair{display:flex;gap:8px;margin-top:8px}.pair button{flex:1}
 #full{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
 html:has(#full:not([hidden])){overflow:hidden}
-.bar{display:flex;align-items:center;gap:8px;width:100%;max-width:696px;margin:0 auto}.bar b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.bar{display:flex;align-items:center;gap:8px;width:100%;max-width:696px;margin:0 auto}.bar b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-left:10px;min-height:44px;line-height:44px}
 .bar:not(.bawah){padding:8px;border-radius:99px;background:var(--glass);box-shadow:inset 0 1px 1px var(--edge),0 8px 30px #0002}
-.bar .pensil{width:44px;flex:none;padding:0;display:grid;place-items:center}.pensil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.bar button{min-height:44px;padding:0 18px;border-radius:99px;font-weight:600;color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.bar .ikon{width:44px;flex:none;padding:0;display:grid;place-items:center}.ikon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bar button{min-height:44px;padding:0 14px;white-space:nowrap;border-radius:99px;font-weight:600;color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
 .bar .go{background:var(--blue);color:#fff}.bar .bad{background:var(--red);color:#fff}.bar .batal{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}.bar.bawah button{flex:1}
 .kode{flex:1;min-height:0;display:flex;background:var(--card);border-radius:20px;overflow:hidden;font:13px/20px ui-monospace,monospace}
 .kode pre{margin:0;padding:10px 8px 60px;text-align:right;color:var(--sub);font:inherit;overflow:hidden;border-right:.5px solid var(--line);user-select:none}
 .kode textarea{flex:1;min-width:0;padding:10px;font:inherit;white-space:pre;resize:none;outline:0;overscroll-behavior:contain}
 .foto{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;color:var(--sub)}.foto img{max-width:100%;max-height:100%}
+.md{flex:1;min-height:0;width:100%;border:0;border-radius:20px;background:var(--card)}
+.riwayat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}.riwayat button{text-align:left;padding:12px 16px;border-radius:18px;background:var(--card);overflow-wrap:anywhere}.riwayat small{display:block;color:var(--sub)}
+.row.dipilih{background:color-mix(in srgb,var(--blue) 18%,transparent)}.row .centang{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line);margin-right:8px;display:grid;place-items:center;color:#fff;font-size:14px}.row.dipilih .centang{background:var(--blue);border-color:var(--blue)}
+#seleksi .bar{justify-content:space-between}
+#seleksi{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2}
 .row .thumb{width:38px;height:38px;flex:none;object-fit:cover;border-radius:8px;background:#7878801f}.grid .thumb{width:72px;height:64px}
 #toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:4;width:max-content;max-width:90%}
 #toast{transition:opacity .25s,translate .3s}
@@ -704,7 +709,7 @@ dialog,textarea{overscroll-behavior:contain}dialog::backdrop{touch-action:none}
 <header><div id="akun"></div><button class="ic" id="reload" aria-label="Muat ulang"></button><button class="ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="ic" id="view" aria-label="Ganti tampilan"></button></header>
 <main><nav id="path" aria-label="Jalur folder" hidden></nav><p id="count"></p><div id="list"></div></main>
 <footer><input class="glass" id="q" type="search" placeholder="Cari" aria-label="Cari"><button class="glass ic" id="add" aria-label="Tambah"></button></footer>
-<div id="full" hidden></div><dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div><input type="file" id="up" multiple hidden><input type="file" id="updir" webkitdirectory hidden>
+<div id="seleksi" hidden></div><div id="full" hidden></div><dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div><input type="file" id="up" multiple hidden><input type="file" id="updir" webkitdirectory hidden>
 <script>
 const $=id=>document.getElementById(id), key=location.hash.slice(1)||sessionStorage.k;
 sessionStorage.k=key; history.replaceState(history.state||{base:1},'',location.pathname);
@@ -730,7 +735,7 @@ function fileIcon(name){
   const isi=tanda.startsWith('<path')?'<g fill="#fff">'+tanda+'</g>':tanda?'<text x="19" y="26" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700" font-size="'+(tanda.length>3?7.5:tanda.length>2?9:11)+'">'+tanda.replace('>','&gt;')+'</text>':'<path stroke="#fff" stroke-width="2" d="M12 16h13M12 21h13M12 26h9"/>';
   return '<svg viewBox="0 0 38 34" aria-hidden="true"><path fill="'+warna+'" d="M9 1h14l8 8v21a3 3 0 01-3 3H9a3 3 0 01-3-3V4a3 3 0 013-3z"/><path fill="#fff" opacity=".45" d="M23 1l8 8h-6a2 2 0 01-2-2z"/>'+isi+'</svg>';
 }
-const PATH={pensil:'<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
+const PATH={salin:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>',mata:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',kode:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',pensil:'<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
 moon:'<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
 grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>',
@@ -744,7 +749,7 @@ const toast=t=>{
   if(t&&!wait)toast.t=setTimeout(()=>e.textContent='',4000);
 };
 async function api(p,method='GET',body,raw){
-  const r=await fetch('/gh/'+p,{method,body:body?JSON.stringify(body):undefined,headers:{'X-Key':key,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
+  const r=await fetch('/gh/'+p,{method,body:body?JSON.stringify(body):undefined,headers:{'X-Key':key,Accept:raw===true?'application/vnd.github.raw+json':'application/vnd.github+json'}});
   if(!r.ok){const e=new Error((await r.json().catch(()=>({}))).message||'Gagal ('+r.status+')');e.status=r.status;throw e}
   return raw?r.blob():r.status==204?null:r.json();
 }
@@ -760,7 +765,22 @@ function jalur(){  // Repo / nama-repo / folder; ketuk untuk naik
     const t=el('button',nama); t.onclick=()=>go(ke,p); N.append(t);
   });
 }
+let pilih=null;  // Set path saat mode pilih banyak
+function seleksi(){
+  const S=$('seleksi'); S.hidden=!pilih; document.querySelector('footer').hidden=!!pilih; if(!pilih)return S.replaceChildren();
+  const semua=items.length&&items.every(i=>pilih.has(i.path));
+  S.replaceChildren(bar('atas',tombol('Batal',()=>{pilih=null;seleksi();draw()},'batal'),
+    tombol(semua?'Lepas semua':'Pilih semua',()=>{pilih=new Set(semua?[]:items.map(i=>i.path));seleksi();draw()}),
+    tombol('Hapus ('+pilih.size+')',hapusPilihan,'bad')));
+}
+function hapusPilihan(){
+  const t=[...pilih]; if(!t.length)return toast('Belum ada yang dipilih');
+  const b=base(), br=repo.default_branch;
+  ask('Hapus '+t.length+' item?','Folder dihapus beserta isinya. Semua dalam satu commit.','Hapus',()=>run('Menghapus',()=>commit(b,br,'Hapus '+t.length+' item',
+    all=>all.filter(x=>x.type!='tree'&&t.some(p=>x.path==p||x.path.startsWith(p+'/'))).map(x=>({path:x.path,mode:x.mode,type:x.type,sha:null}))),'Terhapus'),'bad');
+}
 async function load(){
+  pilih=null; seleksi();
   const at=[repo,path]; jalur();
   $('q').value=''; items=[]; animate($('path')); draw('Memuat…');
   try{
@@ -836,6 +856,11 @@ function draw(msg,fresh){
     if(!dir&&mime(i.name)&&i.size<=2097152){tunggu.set(row,i);lihatan.observe(row)}
     const open=()=>{if(!repo)go(i,'');else if(dir)go(repo,i.path);else if(mime(i.name))lihat(i);else edit(i)};
     row.onclick=open;
+    if(pilih){
+      const ya=pilih.has(i.path); row.classList.toggle('dipilih',ya); row.append(el('span',ya?'✓':'','centang'));
+      row.onclick=()=>{ya?pilih.delete(i.path):pilih.add(i.path);seleksi();draw()};
+      row.onkeydown=e=>{if(e.key=='Enter')row.onclick()}; L.append(row); continue;
+    }
     {
       const m=el('button','','more'); icon(m,'more'); m.setAttribute('aria-label','Opsi '+i.name);
       m.onclick=e=>{e.stopPropagation();(repo?actions:repoActions)(i)}; row.append(m);
@@ -862,8 +887,26 @@ async function run(label,fn,done){
   busy=false; load();
 }
 function actions(i){
-  const isi=i.type=='dir'?[]:[...(mime(i.name)?[['Buka',()=>lihat(i)]]:i.size<=1048576?[['Edit',()=>edit(i,true)]]:[]),['Unduh',()=>download(i)]];
-  sheet(i.name,[...isi,['Hapus',()=>remove(i),'bad']]);
+  const file=i.type!='dir';
+  const isi=!file?[]:[...(mime(i.name)?[['Buka',()=>lihat(i)]]:i.size<=1048576?[['Edit',()=>edit(i,true)]]:[]),['Unduh',()=>download(i)],['Riwayat',()=>riwayat(i)]];
+  sheet(i.name,[...isi,['Ganti nama atau pindah',()=>pindah(i)],['Pilih beberapa',()=>{pilih=new Set([i.path]);seleksi();draw()}],['Hapus',()=>remove(i),'bad']]);
+}
+function pindah(i){
+  const n=field(i.path,'folder/nama'), b=base(), br=repo.default_branch, dari=i.path;
+  ask('Ganti nama atau pindah','Ubah nama, atau tulis folder tujuan di depannya.','Simpan',()=>{
+    const ke=n.value.trim().replace(/^\/+|\/+$/g,''), bagian=ke.split('/');
+    if(ke==dari)return;
+    if(bagian.some(x=>['','.','..','.git'].includes(x))||ke.startsWith(dari+'/'))return toast('Tujuan tidak valid');
+    run('Memindahkan',()=>commit(b,br,'Pindah '+dari+' ke '+ke,all=>{
+      if(all.some(x=>x.path==ke)||bagian.some((_,k)=>k&&all.some(x=>x.type!='tree'&&x.path==bagian.slice(0,k).join('/'))))throw new Error('Nama tujuan sudah dipakai');
+      return all.filter(x=>x.type!='tree'&&(x.path==dari||x.path.startsWith(dari+'/'))).flatMap(x=>[
+        {path:ke+x.path.slice(dari.length),mode:x.mode,type:x.type,sha:x.sha},{path:x.path,mode:x.mode,type:x.type,sha:null}]);
+    }),'Dipindahkan');
+  },'go',n);
+}
+async function unduhZip(r){
+  toast('Menyiapkan ZIP…');
+  try{const a=el('a');a.href=URL.createObjectURL(await api('repos/'+r.full_name+'/zipball/'+enc(r.default_branch),'GET',0,'blob'));a.download=r.name+'.zip';a.click();toast('ZIP diunduh')}catch(e){toast(e.message)}
 }
 async function download(i){
   try{const a=el('a');a.href=URL.createObjectURL(await api(base()+'/contents/'+enc(i.path)+ref(),'GET',0,true));a.download=i.name;a.click()}catch(e){toast(e.message)}
@@ -884,7 +927,7 @@ function remove(i){
     :commit(b,br,msg,all=>all.filter(t=>t.type!='tree'&&t.path.startsWith(i.path+'/')).map(t=>({path:t.path,mode:t.mode,type:t.type,sha:null}))),'Terhapus'),'bad');
 }
 function repoActions(r){
-  sheet(r.full_name,[['Ganti nama',()=>renameRepo(r)],[r.private?'Ubah ke publik':'Ubah ke privat',()=>visibility(r)],['Hapus repo',()=>deleteRepo(r),'bad']]);
+  sheet(r.full_name,[['Unduh ZIP',()=>unduhZip(r)],['Ganti nama',()=>renameRepo(r)],[r.private?'Ubah ke publik':'Ubah ke privat',()=>visibility(r)],['Hapus repo',()=>deleteRepo(r),'bad']]);
 }
 function renameRepo(r){
   const n=field(r.name,'Nama baru');
@@ -942,53 +985,116 @@ const tutup=lalu=>{if(!full)return;full.lalu=lalu;history.back()};
 function lihat(i){
   const kotak=el('div','Memuat…','foto'), punya=repo;
   kotak.oncontextmenu=e=>e.preventDefault();
-  layar(()=>false,bar('',tombol('Tutup',()=>tutup(),'batal'),el('b',i.name)),kotak,
+  layar(()=>false,bar('',el('b',i.name)),kotak,
     bar('bawah',tombol('Unduh',()=>download(i)),tombol('Hapus',()=>tutup(()=>remove(i)),'bad')));
   foto(i).then(url=>{if(repo!==punya)return;const img=el('img');img.alt=i.name;img.src=url;img.onerror=()=>kotak.textContent='Gambar tidak bisa ditampilkan';kotak.replaceChildren(img)})
     .catch(e=>kotak.textContent=e.message);
+}
+const ikon=(n,label,fn)=>{const b=tombol('',fn,'ikon');icon(b,n);b.setAttribute('aria-label',label);return b};
+const teks=async blob=>{const t=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await blob.arrayBuffer());if(t.includes('\0'))throw 0;return t};
+function newFile(){
+  const n=field('','nama-file.txt'), dir=path;
+  ask('File baru','','Buat',()=>{
+    const v=n.value.trim();
+    if(!v||v.includes('/')||['.','..','.git'].includes(v))return toast('Nama file tidak valid');
+    if(items.some(i=>i.name==v))return toast('Nama sudah dipakai');
+    edit({name:v,path:dir?dir+'/'+v:v,size:0,baru:true},true);
+  },'go',n);
 }
 async function edit(i,dariMenu){  // dari daftar: preview; dari menu: langsung edit
   const gagal=()=>dariMenu?toast('File ini bukan teks, tidak bisa diedit'):actions(i);
   if(i.size>1048576)return actions(i);
   const to=target(), view=path;
-  let text;
-  try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await(await api(base()+'/contents/'+enc(i.path)+ref(),'GET',0,true)).arrayBuffer());if(text.includes('\0'))throw 0}
-  catch(e){return gagal()}
+  let text='';
+  if(!i.baru)try{text=await teks(await api(base()+'/contents/'+enc(i.path)+ref(),'GET',0,true))}catch(e){return gagal()}
   if(!repo||base()!==to.b||path!==view||full)return;
   const t=el('textarea'), no=el('pre'), kode=el('div',0,'kode'), crlf=text.includes('\r\n');
   t.value=text; t.spellcheck=false; t.wrap='off'; t.autocapitalize='off'; t.setAttribute('autocorrect','off'); t.setAttribute('aria-label','Isi '+i.name);
-  let awal=t.value, sha=i.sha;
+  let awal=t.value, sha=i.sha, baru=i.baru;
   const nomor=()=>{no.textContent=t.value.split('\n').map((_,k)=>k+1).join('\n');no.scrollTop=t.scrollTop};
   t.oninput=nomor; t.onscroll=()=>no.scrollTop=t.scrollTop; kode.append(no,t); nomor();
   const simpan=()=>{
     const isi=t.value;
-    if(isi===awal)return toast('Belum ada perubahan');
+    if(isi===awal&&!baru)return toast('Belum ada perubahan');
     run('Menyimpan',async()=>{
-      const r=await put(to,i.path,new Blob([crlf?isi.replace(/\n/g,'\r\n'):isi]),sha,'Update '+i.path);
-      sha=r.content.sha; awal=isi;
+      const r=await put(to,i.path,new Blob([crlf?isi.replace(/\n/g,'\r\n'):isi]),sha,(baru?'Buat ':'Update ')+i.path);
+      sha=r.content.sha; awal=isi; baru=false;
     },'Tersimpan');
   };
   const salin=async()=>{
     try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();if(!document.execCommand('copy'))return toast('Gagal menyalin')}
     toast('Tersalin');
   };
-  const kosongkan=()=>{
-    if(!t.value)return toast('Sudah kosong');
-    ask('Kosongkan isi?','Semua teks di editor dihapus. File di GitHub baru berubah setelah Simpan.','Kosongkan',()=>{t.value='';nomor()},'bad');
+  const ganti=(v,a,z)=>{t.setRangeText(v,a,z,'end');nomor();t.focus()};
+  t.oncontextmenu=e=>{  // tekan lama pada kode saat mode edit
+    if(t.readOnly)return;
+    e.preventDefault();
+    const a=t.selectionStart, z=t.selectionEnd;  // dicatat sebelum menu terbuka
+    sheet('Teks',[
+      ['Pilih semua',()=>{t.focus();t.select()}],
+      ['Tempel',async()=>{try{ganti(await navigator.clipboard.readText(),a,z)}catch(x){toast('Izinkan akses papan klip di browser')}}],
+      ['Kosongkan',()=>ask('Kosongkan isi?','File di GitHub baru berubah setelah Simpan.','Kosongkan',()=>ganti('',0,t.value.length),'bad'),'bad']]);
   };
-  const nama=()=>el('b',i.name), keluar=()=>tombol('Tutup',()=>tutup(),'batal');
+  const nama=()=>el('b',i.name), tSalin=()=>ikon('salin','Salin',salin);
   const modeEdit=()=>{
     t.readOnly=false;
-    $('full').replaceChildren(bar('',keluar(),nama(),tombol('Simpan',simpan,'go')),kode,bar('bawah',tombol('Kosongkan',kosongkan,'bad')));
+    $('full').replaceChildren(bar('',nama(),tSalin(),tombol('Simpan',simpan,'go')),kode);
   };
-  layar(()=>t.value!==awal);
+  layar(()=>baru||t.value!==awal);
   if(dariMenu)return modeEdit();
   t.readOnly=true;
-  const pensil=tombol('',modeEdit,'pensil'); icon(pensil,'pensil'); pensil.setAttribute('aria-label','Edit');
-  $('full').replaceChildren(bar('',keluar(),nama(),tombol('Salin',salin),pensil),kode);
+  let isi=kode, rapi=false, md=null;
+  const tampil=()=>$('full').replaceChildren(bar('',nama(),...(/\.(md|markdown)$/i.test(i.name)?[ikon(rapi?'kode':'mata',rapi?'Lihat kode':'Lihat rapi',balik)]:[]),tSalin(),ikon('pensil','Edit',modeEdit)),isi);
+  const balik=async()=>{
+    if(rapi){rapi=false;isi=kode;return tampil()}
+    try{
+      md=md||await markdown(t.value,to.b.slice(6));
+      if(!t.readOnly||!kode.isConnected)return;
+      rapi=true;isi=md;tampil();
+    }catch(e){toast(e.message)}
+  };
+  tampil();
+  if(/\.(md|markdown)$/i.test(i.name))balik();
+}
+async function markdown(sumber,repoNama){  // dirapikan GitHub, ditampilkan di bingkai tanpa skrip
+  const html=await(await api('markdown','POST',{text:sumber,mode:'gfm',context:repoNama},'blob')).text();
+  const c=getComputedStyle(root), v=n=>c.getPropertyValue(n), f=el('iframe',0,'md');
+  f.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox'); f.title='Preview';
+  f.srcdoc='<meta charset="utf-8"><base target="_blank"><style>body{font:16px/1.55 system-ui,sans-serif;margin:16px;overflow-wrap:anywhere;color:'+v('--fg')+';background:'+v('--card')+'}a{color:'+v('--blue')+'}img{max-width:100%}pre{overflow:auto;padding:10px;border-radius:10px;background:#7878802e}code{font-size:13px}table{border-collapse:collapse;display:block;overflow:auto}td,th{border:1px solid '+v('--line')+';padding:4px 8px}</style>'+html;
+  return f;
+}
+async function riwayat(i){
+  const b=base(), br=repo.default_branch, punya=repo, kotak=el('div',0,'riwayat'), judul=el('b','Riwayat '+i.name);
+  const masih=()=>repo===punya&&kotak.isConnected;
+  kotak.append(el('div','Memuat…','empty')); layar(()=>false,bar('',judul),kotak);
+  try{
+    const list=await api(b+'/commits?per_page=30&sha='+encodeURIComponent(br)+'&path='+encodeURIComponent(i.path));
+    if(!masih())return;
+    kotak.replaceChildren(...list.map((c,k)=>{
+      const x=tombol(c.commit.message.split('\n')[0],()=>versi(c,k));
+      x.append(el('small',lalu(c.commit.committer.date)+(k?'':', versi sekarang'))); return x;
+    }));
+  }catch(e){kotak.textContent=e.message}
+  async function versi(c,k){
+    const alamat=b+'/contents/'+enc(i.path)+'?ref='+c.sha;
+    try{
+      const [meta,blob]=await Promise.all([api(alamat),api(alamat,'GET',0,true)]);
+      if(!masih())return;
+      let isi;
+      if(mime(i.name)){isi=el('div',0,'foto');const img=el('img');img.src=URL.createObjectURL(new Blob([blob],{type:mime(i.name)}));isi.append(img)}
+      else try{const t=el('textarea');t.value=await teks(blob);t.readOnly=true;t.wrap='off';isi=el('div',0,'kode');isi.append(t)}catch(e){isi=el('div','Isi tidak bisa ditampilkan','foto')}
+      const pulih=()=>{
+        if(meta.sha==i.sha)return toast('Sama dengan versi sekarang');
+        ask('Pulihkan versi ini?','Isi '+i.name+' diganti dengan versi ini lewat commit baru.','Pulihkan',()=>tutup(()=>run('Memulihkan',()=>commit(b,br,'Pulihkan '+i.path,
+          all=>[{path:i.path,mode:all.find(x=>x.path==i.path)?.mode||'100644',type:'blob',sha:meta.sha}]),'Dipulihkan')));
+      };
+      judul.textContent=i.name+', '+lalu(c.commit.committer.date);
+      $('full').replaceChildren(bar('',judul,...(k?[tombol('Pulihkan',pulih,'go')]:[])),isi);
+    }catch(e){toast(e.message)}
+  }
 }
 addEventListener('beforeunload',e=>{if(full?.kotor())e.preventDefault()});
-$('add').onclick=()=>!repo?newRepo():sheet('Tambah',[['Upload file',()=>$('up').click()],['Upload folder',()=>$('updir').click()],['Folder baru',newFolder]]);
+$('add').onclick=()=>!repo?newRepo():sheet('Tambah',[['File baru',newFile],['Upload file',()=>$('up').click()],['Upload folder',()=>$('updir').click()],['Folder baru',newFolder]]);
 function newRepo(){
   const n=field('','nama-repo'), v=el('button','Privat');
   let priv=true; v.onclick=()=>{priv=!priv;v.textContent=priv?'Privat':'Publik'};
@@ -1093,14 +1199,14 @@ class H(BaseHTTPRequestHandler):
         p = self.path[4:]
         route = p.split("?")[0]
         ok = self.path.startswith("/gh/") and ".." not in route and (
-            (route == "user" and self.command == "GET") or (route == "user/repos" and self.command in ("GET", "POST")) or route.startswith("repos/"))
+            (route == "user" and self.command == "GET") or (route == "markdown" and self.command == "POST") or (route == "user/repos" and self.command in ("GET", "POST")) or route.startswith("repos/"))
         if self.command == "DELETE" and "/contents/" not in route and not re.fullmatch(r"repos/[^/]+/[^/]+", route):
             ok = False
         if not ok or not key_ok:
             return self.reply(403, b'{"message":"Akses ditolak. Buka lagi dari menu Web UI."}')
         n = int(self.headers.get("Content-Length") or 0)
         req = urllib.request.Request("https://api.github.com/" + p, self.rfile.read(n) if n else None, method=self.command)
-        req.add_header("Authorization", "Bearer " + TOKEN)
+        (req.add_unredirected_header if "/zipball/" in route else req.add_header)("Authorization", "Bearer " + TOKEN)
         req.add_header("Accept", self.headers.get("Accept", "application/vnd.github+json"))
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
