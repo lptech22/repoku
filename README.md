@@ -22,6 +22,12 @@ Untuk langsung membuka satu repo:
 repoku nama-repo
 ```
 
+Untuk langsung membuka Web UI:
+
+```bash
+rkweb
+```
+
 Agar bisa upload dari memori HP dan clone ke folder Download, jalankan sekali:
 
 ```bash

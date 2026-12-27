@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.27 by LP Tech
-VERSI="v1.27"
+# RepoKu v1.29 by LP Tech
+VERSI="v1.29"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -13,7 +13,8 @@ pasang() {
     pkg install -y "${kurang[@]}" || { echo "Gagal. Jalankan: pkg update"; exit 1; }
   fi
   cp "$0" "$PREFIX/bin/repoku" && chmod +x "$PREFIX/bin/repoku" || exit 1
-  echo "Selesai. Ketik: repoku"
+  printf '#!%s\nexec "%s" --web\n' "$PREFIX/bin/bash" "$PREFIX/bin/repoku" >"$PREFIX/bin/rkweb" && chmod +x "$PREFIX/bin/rkweb" || exit 1
+  echo "Selesai. Ketik: repoku (menu) atau rkweb (Web UI)"
 }
 
 sudah_login() { gh auth token -h github.com >/dev/null 2>&1; }
@@ -544,7 +545,7 @@ Login   : salin kode, tempel di browser
 Repo    : Daftar repo, lalu pilih repo
 Cepat   : ketik repoku nama-repo
 Upload  : pilih file/folder dari HP
-Web UI  : file manager di browser, Ctrl+C berhenti
+Web UI  : ketik rkweb, Ctrl+C berhenti
 Edit    : Ctrl+O, Enter, Ctrl+X
 Clone   : tersimpan di folder RepoKu
 Update  : ambil versi baru dari GitHub
@@ -581,7 +582,7 @@ copot() {
   info "Menghapus RepoKu dari Termux."
   echo "Repo hasil clone, login GitHub, dan paket tidak dihapus."
   gum confirm "Uninstall RepoKu?" --default=false --affirmative "Ya" --negative "Tidak" || return
-  if rm -f "$PREFIX/bin/repoku" && rm -rf "$HOME/.cache/repoku"; then
+  if rm -f "$PREFIX/bin/repoku" "$PREFIX/bin/rkweb" && rm -rf "$HOME/.cache/repoku"; then
     ok "RepoKu dihapus"; exit 0
   fi
   gagal "Gagal menghapus"; jeda
@@ -628,16 +629,18 @@ h1{font-size:34px;margin:8px 0 14px;overflow-wrap:anywhere}
 header,footer{position:fixed;left:0;right:0;max-width:720px;margin:auto;padding:0 16px;display:flex;gap:10px;z-index:2}
 header{top:calc(env(safe-area-inset-top) + 12px)}#reload{margin-left:auto}
 footer{bottom:calc(env(safe-area-inset-bottom) + 14px)}
-.ic{width:46px;height:46px;font-size:24px;flex:none}
+.ic{width:46px;height:46px;flex:none;display:grid;place-items:center;padding:0}
+[hidden]{display:none!important}
+.ic svg,.more svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #q{flex:1;min-width:0;padding:0 18px;height:52px;outline:0}
-footer .ic{width:52px;height:52px;color:var(--blue);font-size:30px}
+footer .ic{width:52px;height:52px;color:var(--blue)}
 #list{background:var(--card);border-radius:26px;overflow:hidden}
 .row{display:flex;align-items:center;gap:12px;padding:0 8px 0 14px;user-select:none}
 .row:focus{background:var(--line);outline:0}
 .row svg{width:38px;height:34px;flex:none}
 .tx{flex:1;min-width:0;padding:13px 0;border-bottom:.5px solid var(--line);overflow-wrap:anywhere}
 .tx small{display:block;color:var(--sub);font-size:13px}
-.more{color:var(--sub);padding:12px 8px}
+.more{color:var(--sub);padding:12px 8px}.row .more svg{width:22px;height:22px}
 #list.grid{background:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:14px}
 .grid .row{flex-direction:column;gap:4px;padding:8px 2px;border-radius:18px;text-align:center}
 .grid svg{width:72px;height:64px}.grid .tx{border:0;padding:0;font-size:14px;width:100%}.grid .more{padding:0 14px}
@@ -664,16 +667,18 @@ button{transition:scale .18s,background-color .25s}button:active{scale:.93}
 .enter .row,.enter .empty{animation:in .4s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--n,0)*30ms)}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
 h1.enter,#count.enter{animation:in .35s backwards}
-#reload.busy{animation:spin .8s linear infinite}
+#reload.busy svg{animation:spin .8s linear infinite}
 .sk{height:62px;margin:8px;border-radius:18px;grid-column:1/-1;background:linear-gradient(100deg,#7878801c 30%,#78788040 50%,#7878801c 70%) 0/300% 100%;animation:shim 1.3s linear infinite}
 @keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
 #count{margin:-8px 4px 14px;color:var(--sub);font-size:15px}
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+#veil{position:fixed;inset:0;z-index:9}
+html:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
+dialog,textarea{overscroll-behavior:contain}dialog::backdrop{touch-action:none}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><button class="glass ic" id="back" aria-label="Kembali">‹</button><button class="glass ic" id="reload" aria-label="Muat ulang">↻</button><button class="glass ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="glass ic" id="view" aria-label="Ganti tampilan">▦</button></header>
+<header><button class="glass ic" id="back" aria-label="Kembali"></button><button class="glass ic" id="reload" aria-label="Muat ulang"></button><button class="glass ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="glass ic" id="view" aria-label="Ganti tampilan"></button></header>
 <main><h1 id="title"></h1><p id="count"></p><div id="list"></div></main>
-<footer><input class="glass" id="q" type="search" placeholder="Cari" aria-label="Cari"><button class="glass ic" id="add" aria-label="Tambah">+</button></footer>
+<footer><input class="glass" id="q" type="search" placeholder="Cari" aria-label="Cari"><button class="glass ic" id="add" aria-label="Tambah"></button></footer>
 <dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div><input type="file" id="up" multiple hidden><input type="file" id="updir" webkitdirectory hidden>
 <script>
 const $=id=>document.getElementById(id), key=location.hash.slice(1)||sessionStorage.k;
@@ -682,6 +687,13 @@ let repo=null, path='', items=[], grid=false, busy=false;
 const ICON={repo:'<svg viewBox="0 0 38 34"><path fill="#d8901c" d="M2 7a4 4 0 014-4h9l4 4h13a4 4 0 014 4v17a4 4 0 01-4 4H6a4 4 0 01-4-4z"/><path fill="#ffc83d" d="M2 14a4 4 0 014-4h26a4 4 0 014 4v14a4 4 0 01-4 4H6a4 4 0 01-4-4z"/><path fill="#ffe08a" d="M3 12.500a4 4 0 013-2.500h26a4 4 0 013 2.500z"/></svg>',
 dir:'<svg viewBox="0 0 38 34"><path fill="#3fa9f5" d="M2 7a4 4 0 014-4h8l4 4h14a4 4 0 014 4v2H2z"/><rect x="2" y="10" width="34" height="22" rx="4" fill="#6cc4ff"/></svg>',
 file:'<svg viewBox="0 0 38 34"><path fill="#fff" stroke="#999" d="M9 1.5h14l7 7V30a2.5 2.5 0 01-2.500 2.500h-18A2.500 2.500 0 017 30V4a2.500 2.500 0 012-2.500z"/><path stroke="#bbb" d="M12 14h13M12 19h13M12 24h9"/></svg>'};
+const PATH={back:'<path d="M15 5l-7 7 7 7"/>',reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
+moon:'<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
+grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>',
+add:'<path d="M12 5v14M5 12h14"/>',more:'<path stroke-width="3.500" d="M5 12h.010M12 12h.010M19 12h.010"/>'};
+const icon=(e,n)=>e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+PATH[n]+'</svg>';
+for(const [id,n] of [['back','back'],['reload','reload'],['view','grid'],['add','add']])icon($(id),n);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e};
 const toast=t=>{
   const e=$('toast'), wait=t.endsWith('…')||t.startsWith('Mengupload ');
@@ -718,7 +730,7 @@ function info(i){
   const a=!repo?(i.private?'Privat':'Publik'):i.type=='dir'?'Folder':size(i.size), t=repo?i.when:i.pushed_at||i.updated_at;
   return t?a+', diubah '+lalu(t):a;
 }
-const times=new Map();
+const times=new Map(), labels=new WeakMap();
 async function waktu(list,at){  // commit terakhir tiap item, 5 sekaligus
   const b=base(), br=repo.default_branch, queue=[...list];
   const worker=async()=>{
@@ -726,7 +738,7 @@ async function waktu(list,at){  // commit terakhir tiap item, 5 sekaligus
       const k=b+'/'+br+'/'+i.path+'@'+i.sha;
       try{
         if(!times.has(k))times.set(k,(await api(b+'/commits?per_page=1&sha='+encodeURIComponent(br)+'&path='+encodeURIComponent(i.path)))[0]?.commit.committer.date);
-        i.when=times.get(k); if(i.sm)i.sm.textContent=info(i);
+        i.when=times.get(k); const sm=labels.get(i); if(sm)sm.textContent=info(i);
       }catch(e){}
     }
   };
@@ -749,11 +761,11 @@ function draw(msg,fresh){
   for(const i of shown){
     const row=el('div',0,'row'), dir=!repo||i.type=='dir', tx=el('div',i.name,'tx');
     row.tabIndex=0; row.innerHTML=ICON[!repo?'repo':dir?'dir':'file']; row.style.setProperty('--n',Math.min(n++,12));
-    i.sm=el('small',info(i)); tx.append(i.sm); row.append(tx);
+    const sm=el('small',info(i)); labels.set(i,sm); tx.append(sm); row.append(tx);
     const open=()=>{if(!repo)go(i,'');else if(dir)go(repo,i.path);else edit(i)};
     row.onclick=open;
     {
-      const m=el('button','•••','more'); m.setAttribute('aria-label','Opsi '+i.name);
+      const m=el('button','','more'); icon(m,'more'); m.setAttribute('aria-label','Opsi '+i.name);
       m.onclick=e=>{e.stopPropagation();(repo?actions:repoActions)(i)}; row.append(m);
       row.oncontextmenu=e=>{e.preventDefault();(repo?actions:repoActions)(i)};
     }
@@ -895,20 +907,23 @@ addEventListener('popstate',e=>{
 });
 $('back').onclick=()=>history.back();
 $('reload').onclick=()=>load();
-$('view').onclick=()=>{grid=!grid;$('view').textContent=grid?'☰':'▦';draw()};
+$('view').onclick=()=>{grid=!grid;icon($('view'),grid?'list':'grid');draw()};
 $('q').oninput=()=>draw();
 const root=document.documentElement;
-function setTheme(t){root.dataset.theme=t;$('theme').textContent=t=='dark'?'☀':'☾';try{localStorage.tema=t}catch(e){}}
+function setTheme(t){root.dataset.theme=t;icon($('theme'),t=='dark'?'sun':'moon');try{localStorage.tema=t}catch(e){}}
 let tema; try{tema=localStorage.tema}catch(e){}
 setTheme(tema||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('theme').onclick=()=>{
   const next=root.dataset.theme=='dark'?'light':'dark';
-  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return setTheme(next);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return setTheme(next);
+  if($('veil'))return;
   const r=$('theme').getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
-  const end=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-  document.startViewTransition(()=>setTheme(next)).ready.then(()=>root.animate(
-    {clipPath:['circle(0 at '+x+'px '+y+'px)','circle('+end+'px at '+x+'px '+y+'px)']},
-    {duration:600,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'}));
+  const end=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+120;
+  const v=el('div'); v.id='veil'; v.style.background=next=='dark'?'#000':'#f2f2f7'; document.body.append(v);
+  v.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+end+'px at '+x+'px '+y+'px)']},{duration:500,easing:'ease-in',fill:'forwards'}).onfinish=()=>{
+    setTheme(next);
+    v.animate({opacity:[1,0]},{duration:350,fill:'forwards'}).onfinish=()=>v.remove();
+  };
 };
 repo=history.state?.repo||null; path=history.state?.path||'';
 load();
@@ -976,6 +991,7 @@ utama() {
     command -v "$c" >/dev/null || { echo "Jalankan: pkg install $c"; exit 1; }
   done
   ambil_nama
+  [ "$1" != --web ] || { web_ui; exit; }
   [ -z "$1" ] || buka_langsung "$1"
   while true; do
     kepala
