@@ -12,7 +12,9 @@
 
 - Update hanya dari menu Termux, tidak ada di Web UI
 - Web UI: server Python lokal (127.0.0.1) di dalam repoku.sh, pakai token gh
-- Mode pilih: satu baris Batal, Pilih semua, ☰; isi ☰: Unduh ZIP, Pindah, Hapus
+- Mode pilih: satu baris ikon X (batal), Pilih semua, ☰; isi ☰: Unduh ZIP, Pindah, Hapus
+- Latar baris mode pilih sama dengan kolom pencarian (blur)
+- Semua dropdown: ketuk di luar hanya menutup, tidak memicu apa pun di bawahnya
 
 ## Rencana v1.45 (setelah v1.44 lolos uji)
 - Satu tombol Upload membuka pemilih file sendiri, hanya memori Internal
