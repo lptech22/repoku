@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.21 by LP Tech
-VERSI="v1.21"
+# RepoKu v1.23 by LP Tech
+VERSI="v1.23"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -174,7 +174,7 @@ pilih_sumber() {  # hasil di array SUMBER
     printf '%s\n' "$layar"
     lebar=$(stty size 2>/dev/null </dev/tty | cut -d' ' -f2)
     [[ $lebar =~ ^[1-9][0-9]*$ ]] || lebar=40
-    ITEM=("✕ Batal" "[Upload folder ini]" "[Pilih beberapa file]")
+    ITEM=("✕ Batal" "[Upload semua isi folder ini]" "[Pilih beberapa file]")
     LABEL=("${ITEM[@]}"); TAMPIL=("${ITEM[@]}")
     if [ -n "$mode" ]; then
       jumlah=0
@@ -206,7 +206,10 @@ pilih_sumber() {  # hasil di array SUMBER
     fi
     case "$p" in
       "✕ Batal") return 1 ;;
-      "[Upload folder ini]") SUMBER=("$di"); return 0 ;;
+      "[Upload semua isi folder ini]")
+        mapfile -t SUMBER < <(find "$di/" -mindepth 1 -maxdepth 1 ! -name .git | sed 's|//|/|' | sort)
+        [ ${#SUMBER[@]} -gt 0 ] && return 0
+        info "Folder ini kosong"; sleep 1 ;;
       "[Pilih beberapa file]")
         if [ -n "$mode" ]; then mode=""; tandai=(); else mode=1; fi ;;
       "[Upload]")
@@ -250,7 +253,9 @@ upload() {
   if [ -n "$(muat "Memeriksa ukuran..." find "${SUMBER[@]}" -type f -size +100M 2>/dev/null | head -n1)" ]; then
     gagal "Ada file lebih dari 100 MB"; jeda; return
   fi
-  local tanya="Upload" lama
+  local tanya="Upload" lama sembunyi
+  sembunyi=$(printf '%s\n' "${SUMBER[@]##*/}" | grep '^\.')
+  [ -z "$sembunyi" ] || info "File tersembunyi ikut: ${sembunyi//$'\n'/, }"
   lama=$(muat "Memeriksa file..." semua_timpa "$DIR/$tujuan")
   if [ -n "$lama" ]; then
     info "$(echo "$lama" | wc -l) file akan tertimpa:"
