@@ -16,6 +16,12 @@ Setelah selesai, ketik:
 repoku
 ```
 
+Untuk langsung membuka satu repo:
+
+```bash
+repoku nama-repo
+```
+
 Agar bisa upload dari memori HP dan clone ke folder Download, jalankan sekali:
 
 ```bash
@@ -38,6 +44,7 @@ termux-setup-storage
 | ↑ ↓ | Pilih |
 | Enter | Buka |
 | Esc | Kembali / batal |
+| HOME | Ke halaman awal |
 | Ctrl+O, Enter, Ctrl+X | Simpan dan keluar dari editor |
 
 ## Update

@@ -3,11 +3,12 @@
 - Tujuan: kelola repo GitHub dari Termux
 - Repo: lptech22/repoku (branch main, publik)
 - Stack: Bash, git, gh, gum, nano, curl
-- File: repoku.sh (versi v1.17)
+- File: repoku.sh (versi v1.19)
 
 ## Keputusan
 - Update diambil dari raw GitHub; naikkan VERSI tiap rilis
-- Kembali memakai Esc
+- Kembali memakai Esc, halaman awal memakai tombol HOME
+- Menu pilihan buatan sendiri (bukan gum choose)
 
 ## Status
 - teruji: loading, isi repo (folder, waktu, warna kursor)
