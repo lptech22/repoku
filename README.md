@@ -35,7 +35,7 @@ termux-setup-storage
 - Ubah repo publik ke privat dan sebaliknya
 - Jelajahi folder, lengkap dengan waktu perubahan terakhir
 - Edit dan hapus file, buat folder
-- Upload satu file, beberapa file sekaligus, atau satu folder
+- Upload satu file, beberapa file dan folder sekaligus, atau semua isi folder
 - Update langsung dari menu
 
 ## Tombol
