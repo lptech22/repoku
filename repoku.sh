@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.49 by LP Tech
-VERSI="v1.49"
+# RepoKu v1.50 by LP Tech
+VERSI="v1.50"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -704,7 +704,8 @@ body:has(#seleksi:not([hidden])) #toast{bottom:150px}
 .menu-urut{position:fixed;z-index:3;width:170px;display:flex;flex-direction:column;background:var(--card);border-radius:18px;box-shadow:0 8px 30px #0005;overflow:hidden}
 .menu-urut button{padding:12px 16px;text-align:left;font-size:15px;color:var(--blue)}.menu-urut button+button{border-top:.5px solid var(--line)}.menu-urut [aria-checked=true]{font-weight:700}
 dialog .privat{background:#d97706;color:#fff}dialog .publik{background:#16803c;color:#fff}
-.row .thumb{width:38px;height:38px;flex:none;object-fit:cover;border-radius:8px;background:#7878801f}.grid .thumb{width:72px;height:64px}
+.row .thumb{position:relative;width:38px;height:34px;flex:none;border-radius:8px;overflow:hidden;background:#7878801f}.thumb img{display:block;width:100%;height:100%;object-fit:cover}.grid .thumb{width:72px;height:64px}
+.thumb.video::after{content:"\25B6\FE0E";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:14px;text-shadow:0 0 4px #000}
 #toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:4;width:max-content;max-width:90%}
 #toast{transition:opacity .25s,translate .3s}
 #toast:empty{opacity:0;pointer-events:none;translate:-50% 16px}
@@ -912,16 +913,52 @@ function foto(i){
   }
   return fotos.get(k);
 }
+// thumbnail video diambil dari satu bingkai; gambar dan video diperkecil di canvas
+const VIDEO={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mkv:'video/x-matroska'};
+const vmime=n=>n.includes('.')?VIDEO[n.split('.').pop().toLowerCase()]:undefined;
+async function kecilkan(blob,video){
+  const url=URL.createObjectURL(blob), m=document.createElement(video?'video':'img');
+  try{
+    await new Promise((ok,no)=>{
+      const batas=setTimeout(no,8000), siap=()=>{clearTimeout(batas);ok()};
+      m.onerror=()=>{clearTimeout(batas);no()};
+      if(video){
+        m.muted=true; m.playsInline=true; m.preload='auto';
+        m.onloadeddata=()=>{m.onloadeddata=null;m.onseeked=siap;m.currentTime=Math.min(1,(m.duration||2)/2)};
+      }else m.onload=siap;
+      m.src=url;
+    });
+    const w=m.videoWidth||m.naturalWidth||144, h=m.videoHeight||m.naturalHeight||128, c=document.createElement('canvas');
+    c.width=144; c.height=128;
+    const k=Math.max(144/w,128/h);
+    c.getContext('2d').drawImage(m,(144-w*k)/2,(128-h*k)/2,w*k,h*k);
+    return c.toDataURL('image/webp',.8);
+  }finally{if(video){m.removeAttribute('src');m.load()}URL.revokeObjectURL(url)}
+}
+const mini=new Map(), antrean=[]; let jalan=0;  // paling banyak 2 thumbnail diproses sekaligus
+function lanjut(){while(jalan<2&&antrean.length){jalan++;antrean.shift()().finally(()=>{jalan--;lanjut()})}}
+const giliran=fn=>new Promise((ok,no)=>{antrean.push(()=>fn().then(ok,no));lanjut()});
 const lihatan=new IntersectionObserver(list=>{for(const x of list)if(x.isIntersecting){
-  lihatan.unobserve(x.target);
-  foto(tunggu.get(x.target)).then(url=>{
-    const img=el('img',0,'thumb'), lama=x.target.querySelector('svg'); img.alt=''; img.draggable=false;
-    img.onload=()=>lama.replaceWith(img); img.src=url;
+  const row=x.target, d=tunggu.get(row); lihatan.unobserve(row);
+  if(!mini.has(d.kunci))mini.set(d.kunci,giliran(()=>d.ambil().then(
+    b=>kecilkan(new Blob([b],{type:d.tipe}),d.video).catch(()=>null),  // format tidak didukung: tetap ikon
+    e=>{mini.delete(d.kunci);throw e})));
+  mini.get(d.kunci).then(url=>{
+    const lama=row.querySelector('svg'); if(!url||!lama)return;
+    const kotak=el('span','',d.video?'thumb video':'thumb'), img=el('img'); img.alt=''; img.draggable=false; img.src=url;
+    kotak.append(img); lama.replaceWith(kotak);
   }).catch(()=>{});
 }},{rootMargin:'100px'});
+function pasangThumb(row,nama,ukuran,kunci,ambil,maksGambar,maksVideo){
+  const v=vmime(nama), tipe=v||mime(nama);
+  if(!tipe||ukuran>(v?maksVideo:maksGambar))return;
+  tunggu.set(row,{kunci,tipe,video:!!v,ambil}); lihatan.observe(row);
+}
+const lepasThumb=kotak=>{for(const r of kotak.children)lihatan.unobserve(r)};
+const blobRepo=(b,sha)=>api(b+'/git/blobs/'+sha,'GET',0,true);
 function draw(msg,fresh){
   const L=$('list'), q=$('q').value.toLowerCase(), shown=items.filter(i=>i.name.toLowerCase().includes(q));
-  lihatan.disconnect(); L.className=grid?'grid':''; L.replaceChildren(); if(fresh)animate(L);
+  lepasThumb(L); L.className=grid?'grid':''; L.replaceChildren(); if(fresh)animate(L);
   $('count').textContent=msg||repo?'':count(shown); $('reload').classList.toggle('busy',msg=='Memuat…');
   if(msg=='Memuat…'){for(let k=0;k<4;k++)L.append(el('div',0,'sk'));return}
   if(msg||!shown.length)return L.append(el('div',msg||(q?'Tidak ditemukan':'Kosong. Ketuk + untuk menambah.'),'empty'));
@@ -930,7 +967,8 @@ function draw(msg,fresh){
     const row=el('div',0,'row'), dir=!repo||i.type=='dir', tx=el('div',i.name,'tx');
     row.tabIndex=0; row.innerHTML=!repo?(i.private?ICON.repo.replace('</svg>','<circle cx="29" cy="26" r="8" fill="#f59e0b"/><path fill="none" stroke="#fff" stroke-width="1.6" d="M26.500 25v-2a2.500 2.500 0 015 0v2"/><rect x="25" y="25" width="8" height="5.500" rx="1.2" fill="#fff"/></svg>'):ICON.repo):dir?ICON.dir:fileIcon(i.name); row.style.setProperty('--n',Math.min(n++,12));
     const sm=el('small',info(i)); labels.set(i,sm); tx.append(sm); row.append(tx);
-    if(!dir&&mime(i.name)&&i.size<=2097152){tunggu.set(row,i);lihatan.observe(row)}
+    if(!dir){const b=base();pasangThumb(row,i.name,i.size,i.sha,
+      ()=>mime(i.name)?foto(i).then(u=>fetch(u)).then(r=>r.blob()):blobRepo(b,i.sha),5e6,15e6)}
     const open=()=>{if(!repo)go(i,'');else if(dir)go(repo,i.path);else if(mime(i.name))lihat(i);else edit(i)};
     row.onclick=open;
     if(pilih){
@@ -1039,9 +1077,11 @@ async function pilihTujuan(paths){  // penjelajah folder seperti file manager
     const isi=semua.filter(x=>x.path.slice(0,x.path.lastIndexOf('/')+1)==(di?di+'/':''))
       .sort((a,c)=>banding(a.type=='tree',c.type=='tree',a.path.split('/').pop(),c.path.split('/').pop(),times.get(kunci(a)),times.get(kunci(c))));
     if(urutWaktu())waktuPindah(isi);
+    lepasThumb(daftar);
     daftar.replaceChildren(...isi.map(x=>{
       const n=x.path.split('/').pop(), folder=x.type=='tree', dipindah=paths.includes(x.path), row=el('div',0,'row'), tx=el('div',n,'tx');
       row.innerHTML=folder?ICON.dir:fileIcon(n); row.append(tx);
+      if(!folder)pasangThumb(row,n,x.size,x.sha,()=>blobRepo(b,x.sha),5e6,15e6);
       if(dipindah)tx.append(el('small','Sedang dipindahkan'));
       if(folder&&!dipindah){row.tabIndex=0;row.append(el('span','›','panah'));row.onclick=()=>buka(x.path);row.onkeydown=e=>{if(e.key=='Enter')buka(x.path)}}
       else row.classList.add('redup');
@@ -1089,9 +1129,11 @@ function pemilih(){
       if(k)jalurNav.append(el('span','/'));
       jalurNav.append(f==di?el('b',n):tombol(n,()=>muat(f)));
     });
+    lepasThumb(daftar);
     daftar.replaceChildren(...[...isi].sort((a,c)=>banding(a.dir,c.dir,a.name,c.name,a.t,c.t)).map(x=>{
       const p=penuh(x.name), row=el('div',0,'row'), tx=el('div',x.name,'tx');
       row.innerHTML=x.dir?ICON.dir:fileIcon(x.name); tx.append(el('small',x.dir?'Folder':size(x.size))); row.append(tx); row.tabIndex=0;
+      if(!x.dir)pasangThumb(row,x.name,x.size,'L/'+p+'/'+x.t+'/'+x.size,()=>lokal('file?'+alamat(p),true),25e6,50e6);
       const buka=()=>x.dir?muat(p):centang?ubah(p):kirim([p]);
       row.onclick=buka; row.onkeydown=e=>{if(e.key=='Enter')buka()};
       row.oncontextmenu=e=>{e.preventDefault();if(centang)return;centang=new Set([p]);navigator.vibrate?.(30);tampil()};

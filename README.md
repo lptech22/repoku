@@ -43,7 +43,7 @@ termux-setup-storage
 - Edit file, buat folder
 - Hapus file atau folder langsung dengan tombol hapus, selalu dengan konfirmasi
 - Upload satu file, beberapa file dan folder sekaligus, atau semua isi folder
-- Web UI bergaya Files iOS 26 (menu **Web UI**, butuh Python): jelajahi, preview file dengan tombol salin, editor layar penuh dengan nomor baris mode desktop yang bisa zoom, warna sintaks, baris tombol simbol, pratinjau dan penampil gambar, satu tombol upload dengan pemilih file Internal (banyak file dan folder sekaligus), unduh, hapus, ganti nama repo, ubah publik/privat, buat repo, waktu perubahan, jalur folder, file baru, ganti nama, pindah, tekan lama untuk pilih beberapa, unduh folder sebagai ZIP, riwayat dan pulihkan versi, unduh ZIP, preview Markdown, urutkan daftar (A–Z, Z–A, terbaru, terlama), mode terang/gelap, info akun di header, ikon berbeda tiap format file
+- Web UI bergaya Files iOS 26 (menu **Web UI**, butuh Python): jelajahi, preview file dengan tombol salin, editor layar penuh dengan nomor baris mode desktop yang bisa zoom, warna sintaks, baris tombol simbol, pratinjau dan penampil gambar, satu tombol upload dengan pemilih file Internal (banyak file dan folder sekaligus), unduh, hapus, ganti nama repo, ubah publik/privat, buat repo, waktu perubahan, jalur folder, file baru, ganti nama, pindah, tekan lama untuk pilih beberapa, unduh folder sebagai ZIP, riwayat dan pulihkan versi, unduh ZIP, preview Markdown, urutkan daftar (A–Z, Z–A, terbaru, terlama), mode terang/gelap, info akun di header, ikon berbeda tiap format file, thumbnail gambar dan video
 - Update langsung dari menu Termux
 
 ## Tombol
