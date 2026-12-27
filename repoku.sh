@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.45 by LP Tech
-VERSI="v1.45"
+# RepoKu v1.46 by LP Tech
+VERSI="v1.46"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -609,7 +609,7 @@ web_ui() {
   token=$(gh auth token -h github.com 2>/dev/null) || { gagal "Login dulu"; jeda; return; }
   trap : INT  # Ctrl+C menghentikan server saja
   GH_TOKEN=$token WEB_KEY=$kunci python3 - <<'REPOKU_PY'
-import os, re, json, secrets, urllib.request, urllib.error
+import os, re, json, secrets, urllib.request, urllib.error, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 TOKEN = os.environ["GH_TOKEN"]
@@ -696,6 +696,8 @@ html[data-theme=dark]{--e-bg:#1e1e1e;--e-fg:#d4d4d4;--e-gut:#858585;--kw:#569cd6
 body:has(#seleksi:not([hidden])) #toast{bottom:150px}
 .jelajah{flex:1;overflow:auto;background:var(--card);border-radius:26px;overscroll-behavior:contain}.jelajah .row.redup{opacity:.4}.jelajah .row>.panah{margin-left:auto;padding:0 10px;color:var(--sub);font-size:22px}
 #full .jalur{display:flex;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--sub);padding:0 6px}#full .jalur button{color:var(--blue);padding:6px 2px}#full .jalur b,#full .jalur span{padding:6px 3px;color:var(--fg)}
+#full .jelajah .row .centang{position:relative;margin-left:auto}#full .jelajah .row .centang::before{content:"";position:absolute;inset:-12px}
+.bar .petunjuk{flex:1;text-align:center;color:var(--sub);font-size:14px}
 dialog .privat{background:#d97706;color:#fff}dialog .publik{background:#16803c;color:#fff}
 .row .thumb{width:38px;height:38px;flex:none;object-fit:cover;border-radius:8px;background:#7878801f}.grid .thumb{width:72px;height:64px}
 #toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:4;width:max-content;max-width:90%}
@@ -730,7 +732,7 @@ dialog,textarea{overscroll-behavior:contain}dialog::backdrop{touch-action:none}
 <header><div id="akun"></div><button class="ic" id="reload" aria-label="Muat ulang"></button><button class="ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="ic" id="view" aria-label="Ganti tampilan"></button></header>
 <main><nav id="path" aria-label="Jalur folder" hidden></nav><p id="count"></p><div id="list"></div></main>
 <footer><input class="glass" id="q" type="search" placeholder="Cari" aria-label="Cari"><button class="glass ic" id="add" aria-label="Tambah"></button></footer>
-<div id="seleksi" hidden></div><div id="full" hidden></div><dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div><input type="file" id="up" multiple hidden><input type="file" id="updir" webkitdirectory hidden>
+<div id="seleksi" hidden></div><div id="full" hidden></div><dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id), key=location.hash.slice(1)||sessionStorage.k;
 sessionStorage.k=key; history.replaceState(history.state||{base:1},'',location.pathname);
@@ -1002,6 +1004,107 @@ async function pilihTujuan(paths){  // penjelajah folder seperti file manager
   full.naik=()=>{if(!di)return false;buka(naik());return true};  // tombol kembali HP naik satu folder
   tampil();
 }
+// pemilih file memori Internal, dibaca lewat server Termux
+async function lokal(q,blob){
+  const r=await fetch('/local/'+q,{headers:{'X-Key':key}});
+  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||'Gagal membaca memori ('+r.status+')');
+  return blob?r.blob():r.json();
+}
+const alamat=p=>'p='+encodeURIComponent(p);
+function pemilih(){
+  const punya=repo, tujuan=path, b=base(), br=repo.default_branch;
+  const jalurNav=el('div',0,'jalur'), daftar=el('div',0,'jelajah'), bawah=el('div',0,'bar dock');
+  let di='', isi=[], centang=null, urut=0, pesan='';
+  const penuh=n=>di?di+'/'+n:n;
+  const ikut=p=>!!centang&&[...centang].some(x=>p.startsWith(x+'/'));  // sudah ikut folder tercentang
+  const ubah=p=>{
+    if(ikut(p))return toast('Sudah ikut folder yang dicentang');
+    if(centang.has(p))centang.delete(p);
+    else{for(const x of centang)if(x.startsWith(p+'/'))centang.delete(x);centang.add(p)}
+    tampil();
+  };
+  async function muat(folder){
+    const no=++urut; di=folder; isi=[]; pesan='Memuat…'; tampil(); daftar.scrollTop=0;
+    let hasil=[], galat='';
+    try{hasil=await lokal('list?'+alamat(folder))}catch(e){galat=e.message}
+    if(no!==urut)return;
+    isi=hasil; pesan=galat; tampil();
+  }
+  function tampil(){
+    const bagian=di?di.split('/'):[], atas=daftar.scrollTop;
+    jalurNav.replaceChildren();
+    [['Internal',''],...bagian.map((n,k)=>[n,bagian.slice(0,k+1).join('/')])].forEach(([n,f],k)=>{
+      if(k)jalurNav.append(el('span','/'));
+      jalurNav.append(f==di?el('b',n):tombol(n,()=>muat(f)));
+    });
+    daftar.replaceChildren(...isi.map(x=>{
+      const p=penuh(x.name), row=el('div',0,'row'), tx=el('div',x.name,'tx');
+      row.innerHTML=x.dir?ICON.dir:fileIcon(x.name); tx.append(el('small',x.dir?'Folder':size(x.size))); row.append(tx); row.tabIndex=0;
+      const buka=()=>x.dir?muat(p):centang?ubah(p):kirim([p]);
+      row.onclick=buka; row.onkeydown=e=>{if(e.key=='Enter')buka()};
+      row.oncontextmenu=e=>{e.preventDefault();if(centang)return;centang=new Set([p]);navigator.vibrate?.(30);tampil()};
+      if(centang){
+        const ya=centang.has(p)||ikut(p), c=el('span',ya?'✓':'','centang');
+        row.classList.toggle('dipilih',ya); c.setAttribute('role','checkbox'); c.setAttribute('aria-checked',ya); c.setAttribute('aria-label','Pilih '+x.name);
+        c.onclick=e=>{e.stopPropagation();ubah(p)}; row.append(c);
+      }else if(x.dir)row.append(el('span','›','panah'));
+      return row;
+    }));
+    if(!isi.length)daftar.append(el('div',pesan||'Folder kosong','empty'));
+    daftar.scrollTop=atas;
+    const silang=ikon('x','Batal',()=>{if(!centang)return tutup();centang=null;tampil()}); silang.classList.add('batal');
+    if(!centang)return bawah.replaceChildren(silang,el('span','Tekan lama untuk memilih','petunjuk'));
+    const disini=isi.map(x=>penuh(x.name)), semua=disini.length&&disini.every(p=>centang.has(p)||ikut(p));
+    const kirimPilihan=tombol('Upload ('+centang.size+')',()=>centang.size?kirim([...centang]):toast('Belum ada yang dipilih'),'go');
+    bawah.replaceChildren(silang,tombol(semua?'Lepas semua':'Pilih semua',()=>{
+      for(const p of disini){
+        if(ikut(p))continue;
+        if(semua)centang.delete(p);
+        else{for(const x of centang)if(x.startsWith(p+'/'))centang.delete(x);centang.add(p)}
+      }
+      tampil();
+    },'tengah'),kirimPilihan);
+  }
+  async function kirim(dipilih){
+    const nama=dipilih.map(p=>p.split('/').pop());
+    if(new Set(nama).size<nama.length)return toast('Ada nama kembar di pilihan, lepas salah satu');
+    if(busy)return toast('Tunggu proses sebelumnya');
+    let files, pohon;
+    toast('Memeriksa file…');
+    try{files=await lokal('walk?'+dipilih.map(alamat).join('&'));pohon=await semuaIsi()}catch(e){return toast(e.message)}
+    if(!daftar.isConnected||repo!==punya)return;
+    if(!files.length)return toast('Tidak ada file untuk diupload');
+    toast('');
+    const lama=new Map(pohon.map(t=>[t.path,t])), ke=f=>(tujuan?tujuan+'/':'')+f.ke;
+    for(const f of files){
+      const p=ke(f), s=p.split('/');
+      if(lama.get(p)?.type=='tree'||s.some((_,k)=>k&&lama.get(s.slice(0,k).join('/'))?.type=='blob'))return toast('Bentrok file dan folder: '+p);
+    }
+    const timpa=files.filter(f=>lama.has(ke(f))).length, sembunyi=files.filter(f=>('/'+f.ke).includes('/.')).length;
+    const rahasia=files.filter(f=>/(^|\/)\.env(\.(?!(example|sample)$)[^\/]*)?$/.test(f.ke)).map(f=>f.ke);
+    const info=['Ke '+punya.name+(tujuan?'/'+tujuan:'')+'.'];
+    if(sembunyi)info.push(sembunyi+' file tersembunyi ikut.');
+    if(timpa)info.push(timpa+' file akan tertimpa.');
+    if(rahasia.length)info.push('Awas, berisi file rahasia: '+rahasia.join(', ')+(punya.private?'.':'. Repo ini PUBLIK.'));
+    ask('Upload '+files.length+' file?',info.join(' '),timpa?'Timpa dan upload':'Upload',()=>tutup(()=>run('Mengupload',
+      ()=>commit(b,br,'Upload '+(nama.length==1?nama[0]:nama.length+' item'),async all=>{
+        const ada=new Map(all.map(t=>[t.path,t])), tree=[];
+        for(const f of files){
+          const p=ke(f); toast('Mengupload '+(tree.length+1)+'/'+files.length);
+          const blob=await api(b+'/git/blobs','POST',{content:await b64(await lokal('file?'+alamat(f.src),true)),encoding:'base64'});
+          tree.push({path:p,mode:ada.get(p)?.mode||'100644',type:'blob',sha:blob.sha});
+        }
+        return tree;
+      }),'Terupload')),timpa||rahasia.length?'bad':'go');
+  }
+  layar(()=>false,bar('',el('b','Upload ke '+(tujuan||repo.name))),jalurNav,daftar,bawah);
+  full.naik=()=>{  // tombol kembali HP: naik folder, lalu keluar mode centang
+    if(di){muat(di.split('/').slice(0,-1).join('/'));return true}
+    if(centang){centang=null;tampil();return true}
+    return false;
+  };
+  muat('');
+}
 // ZIP dibuat di browser, tanpa kompresi
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 function buatZip(files){
@@ -1081,26 +1184,6 @@ function deleteRepo(r){
       if(e.status==403)throw new Error('Belum ada izin. Hapus sekali lewat menu Termux, lalu buka Web UI lagi.');throw e}},'Repo dihapus');
   },'bad',n);
 }
-$('updir').onchange=()=>{
-  const files=[...$('updir').files].filter(f=>!('/'+f.webkitRelativePath).includes('/.git/')); $('updir').value='';
-  if(!files.length)return toast('Folder kosong atau tidak bisa dibaca');
-  if(files.length>500||files.some(f=>f.size>25e6))return toast('Maksimal 500 file, 25 MB per file');
-  const b=base(), br=repo.default_branch, name=files[0].webkitRelativePath.split('/')[0], to=cur(name);
-  const hidden=files.filter(f=>('/'+f.webkitRelativePath).includes('/.')).length;
-  ask('Upload folder?',name+' berisi '+files.length+' file'+(hidden?', termasuk '+hidden+' file tersembunyi':'')+'. File bernama sama akan ditimpa.','Upload',
-    ()=>run('Mengupload folder',()=>commit(b,br,'Upload folder '+to,async all=>{
-      const old=new Map(all.map(t=>[t.path,t])), tree=[];
-      for(const f of files){
-        const p=cur2(to,f), parts=p.split('/');
-        if(old.get(p)?.type=='tree'||parts.some((_,k)=>k&&old.get(parts.slice(0,k).join('/'))?.type=='blob'))throw new Error('Bentrok file dan folder: '+p);
-        toast('Mengupload '+(tree.length+1)+'/'+files.length);
-        const blob=await api(b+'/git/blobs','POST',{content:await b64(f),encoding:'base64'});
-        tree.push({path:p,mode:old.get(p)?.mode||'100644',type:'blob',sha:blob.sha});
-      }
-      return tree;
-    }),'Folder terupload'));
-};
-const cur2=(to,f)=>to+f.webkitRelativePath.slice(f.webkitRelativePath.indexOf('/'));
 const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
 const target=()=>({b:base(),br:repo.default_branch});
 const put=async(t,p,blob,sha,msg)=>api(t.b+'/contents/'+enc(p),'PUT',{message:msg,content:await b64(blob),sha,branch:t.br});
@@ -1303,7 +1386,7 @@ async function riwayat(i){
   }
 }
 addEventListener('beforeunload',e=>{if(full?.kotor())e.preventDefault()});
-$('add').onclick=()=>!repo?newRepo():sheet('Tambah',[['File baru',newFile],['Upload file',()=>$('up').click()],['Upload folder',()=>$('updir').click()],['Folder baru',newFolder]]);
+$('add').onclick=()=>!repo?newRepo():sheet('Tambah',[['File baru',newFile],['Upload',pemilih],['Folder baru',newFolder]]);
 function newRepo(){
   const n=field('','nama-repo'), v=el('button','Privat','privat');
   let priv=true; v.onclick=()=>{priv=!priv;v.textContent=priv?'Privat':'Publik';v.className=priv?'privat':'publik'};
@@ -1322,18 +1405,6 @@ function newFolder(){
     run('Membuat folder',()=>put(to,p+'/.gitkeep',new Blob([]),undefined,'Buat folder '+p),'Folder dibuat');
   },'go',n);
 }
-$('up').onchange=()=>{
-  const files=[...$('up').files]; $('up').value='';
-  if(!files.length)return;
-  if(files.some(f=>f.size>25e6))return toast('Maksimal 25 MB per file');
-  const old=n=>items.find(i=>i.name==n);
-  if(files.some(f=>old(f.name)?.type=='dir'))return toast('Ada nama yang sama dengan folder');
-  const shas=Object.fromEntries(items.map(i=>[i.name,i.sha]));
-  const to=target(), dir=path, at=n=>dir?dir+'/'+n:n;
-  const send=()=>run('Mengupload '+files.length+' file',async()=>{for(const f of files)await put(to,at(f.name),f,shas[f.name],'Upload '+at(f.name))},'Terupload');
-  const n=files.filter(f=>old(f.name)).length;
-  n?ask('Timpa file?',n+' file akan tertimpa.','Timpa',send,'bad'):send();
-};
 function go(r,p){repo=r;path=p;history.pushState({repo,path},'');load()}
 addEventListener('pointerdown',()=>{if(history.state?.base)history.pushState({repo:null,path:''},'')},true);
 addEventListener('popstate',e=>{
@@ -1389,6 +1460,49 @@ repo=history.state?.repo||null; path=history.state?.path||'';
 load();
 </script></body></html>'''
 
+# memori Internal HP (perlu termux-setup-storage)
+ROOT = os.path.realpath(os.path.expanduser("~/storage/shared"))
+
+def lokal(rel):  # tolak path yang keluar dari Internal
+    f = os.path.realpath(os.path.join(ROOT, rel))
+    if f != ROOT and not f.startswith(ROOT + os.sep):
+        raise ValueError("Lokasi tidak diizinkan")
+    return f
+
+def isi_folder(rel):
+    with os.scandir(lokal(rel)) as it:
+        ada = [e for e in it if e.name != ".git" and (e.is_dir(follow_symlinks=False) or e.is_file(follow_symlinks=False))]
+    ada.sort(key=lambda e: (not e.is_dir(follow_symlinks=False), e.name.lower()))
+    return [{"name": e.name, "dir": e.is_dir(follow_symlinks=False), "size": e.stat(follow_symlinks=False).st_size} for e in ada]
+
+def gagal_baca(e):
+    raise e
+
+def semua_file(pilihan):  # folder dibuka sampai ke dalam
+    hasil = []
+    def tambah(penuh, ke):
+        if os.path.islink(penuh) or not os.path.isfile(penuh):
+            return
+        if os.path.getsize(penuh) > 25000000:
+            raise ValueError("Lebih dari 25 MB: " + ke)
+        hasil.append({"src": os.path.relpath(penuh, ROOT), "ke": ke})
+        if len(hasil) > 500:
+            raise ValueError("Maksimal 500 file sekali upload")
+    for rel in pilihan:
+        penuh, nama = lokal(rel), os.path.basename(rel)
+        if penuh == ROOT or nama == ".git":
+            raise ValueError("Pilihan tidak valid")
+        if not os.path.isdir(penuh):
+            tambah(penuh, nama)
+            continue
+        for d, sub, files in os.walk(penuh, onerror=gagal_baca):
+            sub[:] = sorted(x for x in sub if x != ".git")
+            for n in sorted(files):
+                if n != ".git":
+                    f = os.path.join(d, n)
+                    tambah(f, nama + "/" + os.path.relpath(f, penuh))
+    return hasil
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
@@ -1400,6 +1514,28 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def baca_lokal(self):
+        u = urllib.parse.urlsplit(self.path)
+        p = urllib.parse.parse_qs(u.query).get("p", [])
+        try:
+            if not os.path.isdir(ROOT):
+                raise ValueError("Jalankan termux-setup-storage di Termux, lalu buka lagi Web UI")
+            if u.path == "/local/list":
+                return self.reply(200, json.dumps(isi_folder(p[0] if p else "")).encode())
+            if u.path == "/local/walk":
+                return self.reply(200, json.dumps(semua_file(p)).encode())
+            if u.path == "/local/file" and p:
+                with open(lokal(p[0]), "rb") as f:
+                    return self.reply(200, f.read(), "application/octet-stream")
+            return self.reply(404, b'{"message":"Tidak ditemukan"}')
+        except PermissionError:
+            pesan = "Android tidak mengizinkan folder ini dibaca"
+        except ValueError as e:
+            pesan = str(e)
+        except OSError:
+            pesan = "File atau folder tidak bisa dibaca"
+        self.reply(400, json.dumps({"message": pesan}).encode())
+
     def handle_any(self):
         port = self.server.server_address[1]
         if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
@@ -1407,6 +1543,10 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/" and self.command == "GET":
             return self.reply(200, HTML.encode(), "text/html; charset=utf-8")
         key_ok = secrets.compare_digest(self.headers.get("X-Key", "").encode(), KEY.encode())
+        if self.path.startswith("/local/"):
+            if self.command != "GET" or not key_ok:
+                return self.reply(403, b'{"message":"Akses ditolak. Buka lagi dari menu Web UI."}')
+            return self.baca_lokal()
         p = self.path[4:]
         route = p.split("?")[0]
         ok = self.path.startswith("/gh/") and ".." not in route and (
