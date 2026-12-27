@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.42 by LP Tech
-VERSI="v1.42"
+# RepoKu v1.43 by LP Tech
+VERSI="v1.43"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -691,6 +691,7 @@ html[data-theme=dark]{--e-bg:#1e1e1e;--e-fg:#d4d4d4;--e-gut:#858585;--kw:#569cd6
 body:has(#seleksi:not([hidden])) #toast{bottom:150px}
 .jelajah{flex:1;overflow:auto;background:var(--card);border-radius:26px;overscroll-behavior:contain}.jelajah .row.redup{opacity:.4}.jelajah .row>.panah{margin-left:auto;padding:0 10px;color:var(--sub);font-size:22px}
 #full .jalur{display:flex;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--sub);padding:0 6px}#full .jalur button{color:var(--blue);padding:6px 2px}#full .jalur b,#full .jalur span{padding:6px 3px;color:var(--fg)}
+dialog .privat{background:#d97706;color:#fff}dialog .publik{background:#16803c;color:#fff}
 .row .thumb{width:38px;height:38px;flex:none;object-fit:cover;border-radius:8px;background:#7878801f}.grid .thumb{width:72px;height:64px}
 #toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:4;width:max-content;max-width:90%}
 #toast{transition:opacity .25s,translate .3s}
@@ -1287,8 +1288,8 @@ async function riwayat(i){
 addEventListener('beforeunload',e=>{if(full?.kotor())e.preventDefault()});
 $('add').onclick=()=>!repo?newRepo():sheet('Tambah',[['File baru',newFile],['Upload file',()=>$('up').click()],['Upload folder',()=>$('updir').click()],['Folder baru',newFolder]]);
 function newRepo(){
-  const n=field('','nama-repo'), v=el('button','Privat');
-  let priv=true; v.onclick=()=>{priv=!priv;v.textContent=priv?'Privat':'Publik'};
+  const n=field('','nama-repo'), v=el('button','Privat','privat');
+  let priv=true; v.onclick=()=>{priv=!priv;v.textContent=priv?'Privat':'Publik';v.className=priv?'privat':'publik'};
   ask('Repo baru','Ketuk Privat atau Publik untuk mengganti.','Buat',()=>{
     const name=n.value.trim();
     if(!/^[A-Za-z0-9._-]+$/.test(name)||name=='.'||name=='..')return toast('Pakai huruf, angka, titik, - atau _');
