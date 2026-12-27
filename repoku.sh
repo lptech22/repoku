@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.34 by LP Tech
-VERSI="v1.34"
+# RepoKu v1.35 by LP Tech
+VERSI="v1.35"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -616,7 +616,7 @@ TOKEN = os.environ["GH_TOKEN"]
 KEY = os.environ["WEB_KEY"]
 
 HTML = r'''<!doctype html><html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>RepoKu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>RepoKu</title>
 <style>
 :root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--fg:#000;--sub:#8a8a8e;--line:#3c3c4330;--blue:#0088ff;--red:#ff383c;--glass:#ffffffa6;--edge:#fff}
 html[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--fg:#fff;--sub:#98989f;--line:#54545880;--blue:#0091ff;--red:#ff4245;--glass:#2c2c2e99;--edge:#ffffff26}
@@ -660,8 +660,17 @@ dialog button{color:var(--blue);font-weight:600;background:color-mix(in srgb,var
 dialog .go{background:var(--blue);color:#fff}dialog .bad{background:var(--red);color:#fff}dialog .batal{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
 dialog.alert{margin:auto;max-width:320px;padding:14px}
 .pair{display:flex;gap:8px;margin-top:8px}.pair button{flex:1}
-textarea{display:block;width:100%;height:55vh;padding:12px;border-radius:20px;background:var(--card);font:13px/1.5 ui-monospace,monospace;white-space:pre}
-#toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:3;width:max-content;max-width:90%}
+#full{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
+html:has(#full:not([hidden])){overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;width:100%;max-width:696px;margin:0 auto}.bar b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.bar button{min-height:44px;padding:0 18px;border-radius:99px;font-weight:600;color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.bar .go{background:var(--blue);color:#fff}.bar .bad{background:var(--red);color:#fff}.bar .batal{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}.bar.bawah button{flex:1}
+.kode{flex:1;min-height:0;display:flex;background:var(--card);border-radius:20px;overflow:hidden;font:13px/20px ui-monospace,monospace}
+.kode pre{margin:0;padding:10px 8px 60px;text-align:right;color:var(--sub);font:inherit;overflow:hidden;border-right:.5px solid var(--line);user-select:none}
+.kode textarea{flex:1;min-width:0;padding:10px;font:inherit;white-space:pre;resize:none;outline:0;overscroll-behavior:contain}
+.foto{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;color:var(--sub)}.foto img{max-width:100%;max-height:100%}
+.row .thumb{width:38px;height:38px;flex:none;object-fit:cover;border-radius:8px;background:#7878801f}.grid .thumb{width:72px;height:64px}
+#toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:4;width:max-content;max-width:90%}
 #toast{transition:opacity .25s,translate .3s}
 #toast:empty{opacity:0;pointer-events:none;translate:-50% 16px}
 .load::before{content:"";display:inline-block;width:15px;height:15px;margin-right:10px;vertical-align:-2px;border:2.5px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
@@ -693,7 +702,7 @@ dialog,textarea{overscroll-behavior:contain}dialog::backdrop{touch-action:none}
 <header><div id="akun"></div><button class="ic" id="reload" aria-label="Muat ulang"></button><button class="ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="ic" id="view" aria-label="Ganti tampilan"></button></header>
 <main><nav id="path" aria-label="Jalur folder" hidden></nav><p id="count"></p><div id="list"></div></main>
 <footer><input class="glass" id="q" type="search" placeholder="Cari" aria-label="Cari"><button class="glass ic" id="add" aria-label="Tambah"></button></footer>
-<dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div><input type="file" id="up" multiple hidden><input type="file" id="updir" webkitdirectory hidden>
+<div id="full" hidden></div><dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div><input type="file" id="up" multiple hidden><input type="file" id="updir" webkitdirectory hidden>
 <script>
 const $=id=>document.getElementById(id), key=location.hash.slice(1)||sessionStorage.k;
 sessionStorage.k=key; history.replaceState(history.state||{base:1},'',location.pathname);
@@ -733,7 +742,7 @@ const toast=t=>{
   if(t&&!wait)toast.t=setTimeout(()=>e.textContent='',4000);
 };
 async function api(p,method='GET',body,raw){
-  const r=await fetch('/gh/'+p,{method,body:body&&JSON.stringify(body),headers:{'X-Key':key,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
+  const r=await fetch('/gh/'+p,{method,body:body?JSON.stringify(body):undefined,headers:{'X-Key':key,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
   if(!r.ok){const e=new Error((await r.json().catch(()=>({}))).message||'Gagal ('+r.status+')');e.status=r.status;throw e}
   return raw?r.blob():r.status==204?null:r.json();
 }
@@ -792,9 +801,28 @@ function count(shown){
   if(!repo)return items.length+' repo, '+c(i=>i.private)+' privat, '+c(i=>!i.private)+' publik';
 }
 function animate(node){node.classList.remove('enter');void node.offsetWidth;node.classList.add('enter')}
+// gambar: thumbnail dimuat saat terlihat, disimpan per sha
+const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',bmp:'image/bmp',ico:'image/x-icon'};
+const mime=n=>n.includes('.')?MIME[n.split('.').pop().toLowerCase()]:undefined;
+const fotos=new Map(), tunggu=new WeakMap();
+function foto(i){
+  const k=i.sha+'/'+mime(i.name);
+  if(!fotos.has(k)){
+    const p=api(base()+'/contents/'+enc(i.path)+ref(),'GET',0,true).then(b=>URL.createObjectURL(new Blob([b],{type:mime(i.name)})));
+    fotos.set(k,p); p.catch(()=>fotos.delete(k));
+  }
+  return fotos.get(k);
+}
+const lihatan=new IntersectionObserver(list=>{for(const x of list)if(x.isIntersecting){
+  lihatan.unobserve(x.target);
+  foto(tunggu.get(x.target)).then(url=>{
+    const img=el('img',0,'thumb'), lama=x.target.querySelector('svg'); img.alt=''; img.draggable=false;
+    img.onload=()=>lama.replaceWith(img); img.src=url;
+  }).catch(()=>{});
+}},{rootMargin:'100px'});
 function draw(msg,fresh){
   const L=$('list'), q=$('q').value.toLowerCase(), shown=items.filter(i=>i.name.toLowerCase().includes(q));
-  L.className=grid?'grid':''; L.replaceChildren(); if(fresh)animate(L);
+  lihatan.disconnect(); L.className=grid?'grid':''; L.replaceChildren(); if(fresh)animate(L);
   $('count').textContent=msg||repo?'':count(shown); $('reload').classList.toggle('busy',msg=='Memuat…');
   if(msg=='Memuat…'){for(let k=0;k<4;k++)L.append(el('div',0,'sk'));return}
   if(msg||!shown.length)return L.append(el('div',msg||(q?'Tidak ditemukan':'Kosong. Ketuk + untuk menambah.'),'empty'));
@@ -803,7 +831,8 @@ function draw(msg,fresh){
     const row=el('div',0,'row'), dir=!repo||i.type=='dir', tx=el('div',i.name,'tx');
     row.tabIndex=0; row.innerHTML=!repo?ICON.repo:dir?ICON.dir:fileIcon(i.name); row.style.setProperty('--n',Math.min(n++,12));
     const sm=el('small',info(i)); labels.set(i,sm); tx.append(sm); row.append(tx);
-    const open=()=>{if(!repo)go(i,'');else if(dir)go(repo,i.path);else edit(i)};
+    if(!dir&&mime(i.name)&&i.size<=2097152){tunggu.set(row,i);lihatan.observe(row)}
+    const open=()=>{if(!repo)go(i,'');else if(dir)go(repo,i.path);else if(mime(i.name))lihat(i);else edit(i)};
     row.onclick=open;
     {
       const m=el('button','','more'); icon(m,'more'); m.setAttribute('aria-label','Opsi '+i.name);
@@ -831,7 +860,8 @@ async function run(label,fn,done){
   busy=false; load();
 }
 function actions(i){
-  sheet(i.name,[...(i.type=='dir'?[]:[['Unduh',()=>download(i)]]),['Hapus',()=>remove(i),'bad']]);
+  const isi=i.type=='dir'?[]:[...(mime(i.name)?[['Buka',()=>lihat(i)]]:i.size<=1048576?[['Edit',()=>edit(i,true)]]:[]),['Unduh',()=>download(i)]];
+  sheet(i.name,[...isi,['Hapus',()=>remove(i),'bad']]);
 }
 async function download(i){
   try{const a=el('a');a.href=URL.createObjectURL(await api(base()+'/contents/'+enc(i.path)+ref(),'GET',0,true));a.download=i.name;a.click()}catch(e){toast(e.message)}
@@ -898,16 +928,47 @@ const cur2=(to,f)=>to+f.webkitRelativePath.slice(f.webkitRelativePath.indexOf('/
 const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
 const target=()=>({b:base(),br:repo.default_branch});
 const put=async(t,p,blob,sha,msg)=>api(t.b+'/contents/'+enc(p),'PUT',{message:msg,content:await b64(blob),sha,branch:t.br});
-async function edit(i){
+let full=null;  // layar penuh yang terbuka; tombol kembali HP menutupnya
+const posisi=()=>({repo,path,full:1});
+function layar(kotor,...isi){
+  const F=$('full'); F.replaceChildren(...isi); F.hidden=false;
+  full={kotor}; history.pushState(posisi(),'');
+}
+function tombol(text,fn,cls){const b=el('button',text,cls);b.onclick=fn;return b}
+function bar(cls,...isi){const d=el('div',0,'bar '+cls);d.append(...isi);return d}
+const tutup=lalu=>{if(!full)return;full.lalu=lalu;history.back()};
+function lihat(i){
+  const kotak=el('div','Memuat…','foto'), punya=repo;
+  kotak.oncontextmenu=e=>e.preventDefault();
+  layar(()=>false,bar('',tombol('Tutup',()=>tutup(),'batal'),el('b',i.name)),kotak,
+    bar('bawah',tombol('Unduh',()=>download(i)),tombol('Hapus',()=>tutup(()=>remove(i)),'bad')));
+  foto(i).then(url=>{if(repo!==punya)return;const img=el('img');img.alt=i.name;img.src=url;img.onerror=()=>kotak.textContent='Gambar tidak bisa ditampilkan';kotak.replaceChildren(img)})
+    .catch(e=>kotak.textContent=e.message);
+}
+async function edit(i,dariMenu){
+  const gagal=()=>dariMenu?toast('File ini bukan teks, tidak bisa diedit'):actions(i);
   if(i.size>1048576)return actions(i);
   const to=target(), view=path;
   let text;
   try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await(await api(base()+'/contents/'+enc(i.path)+ref(),'GET',0,true)).arrayBuffer());if(text.includes('\0'))throw 0}
-  catch(e){return actions(i)}
-  if(!repo||base()!==to.b||path!==view)return;
-  const t=el('textarea'), crlf=text.includes('\r\n'); t.value=text; t.spellcheck=false; const awal=t.value;
-  sheet(i.name,[['Simpan',()=>{if(t.value!==awal)run('Menyimpan',()=>put(to,i.path,new Blob([crlf?t.value.replace(/\n/g,'\r\n'):t.value]),i.sha,'Update '+i.path),'Tersimpan')},'go']],t);
+  catch(e){return gagal()}
+  if(!repo||base()!==to.b||path!==view||full)return;
+  const t=el('textarea'), no=el('pre'), kode=el('div',0,'kode'), crlf=text.includes('\r\n');
+  t.value=text; t.spellcheck=false; t.wrap='off'; t.autocapitalize='off'; t.setAttribute('autocorrect','off'); t.setAttribute('aria-label','Isi '+i.name);
+  let awal=t.value, sha=i.sha;
+  const nomor=()=>{no.textContent=t.value.split('\n').map((_,k)=>k+1).join('\n');no.scrollTop=t.scrollTop};
+  t.oninput=nomor; t.onscroll=()=>no.scrollTop=t.scrollTop; kode.append(no,t); nomor();
+  const simpan=()=>{
+    const isi=t.value;
+    if(isi===awal)return toast('Belum ada perubahan');
+    run('Menyimpan',async()=>{
+      const r=await put(to,i.path,new Blob([crlf?isi.replace(/\n/g,'\r\n'):isi]),sha,'Update '+i.path);
+      sha=r.content.sha; awal=isi;
+    },'Tersimpan');
+  };
+  layar(()=>t.value!==awal,bar('',tombol('Tutup',()=>tutup(),'batal'),el('b',i.name),tombol('Simpan',simpan,'go')),kode);
 }
+addEventListener('beforeunload',e=>{if(full?.kotor())e.preventDefault()});
 $('add').onclick=()=>!repo?newRepo():sheet('Tambah',[['Upload file',()=>$('up').click()],['Upload folder',()=>$('updir').click()],['Folder baru',newFolder]]);
 function newRepo(){
   const n=field('','nama-repo'), v=el('button','Privat');
@@ -942,6 +1003,15 @@ $('up').onchange=()=>{
 function go(r,p){repo=r;path=p;history.pushState({repo,path},'');load()}
 addEventListener('pointerdown',()=>{if(history.state?.base)history.pushState({repo:null,path:''},'')},true);
 addEventListener('popstate',e=>{
+  if(full){
+    if($('dlg').open){$('dlg').close();history.pushState(posisi(),'');return}
+    if(full.kotor()){
+      history.pushState(posisi(),'');
+      ask('Buang perubahan?','Perubahan belum disimpan.','Buang',()=>{full.kotor=()=>false;history.back()},'bad');
+      return;
+    }
+    const f=full; full=null; $('full').hidden=true; $('full').replaceChildren(); f.lalu?.(); return;
+  }
   if($('dlg').open)$('dlg').close();
   if(e.state?.base)toast('Sudah di halaman utama');
   repo=e.state?.repo||null; path=e.state?.path||''; load();
