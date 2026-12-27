@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.29 by LP Tech
-VERSI="v1.29"
+# RepoKu v1.30 by LP Tech
+VERSI="v1.30"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -671,13 +671,20 @@ h1.enter,#count.enter{animation:in .35s backwards}
 .sk{height:62px;margin:8px;border-radius:18px;grid-column:1/-1;background:linear-gradient(100deg,#7878801c 30%,#78788040 50%,#7878801c 70%) 0/300% 100%;animation:shim 1.3s linear infinite}
 @keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
 #count{margin:-8px 4px 14px;color:var(--sub);font-size:15px}
-#veil{position:fixed;inset:0;z-index:9}
+#theme{position:relative}#theme svg{grid-area:1/1;transition:opacity .4s,transform .7s cubic-bezier(.2,.8,.2,1)}
+#theme .moon,html[data-theme=dark] #theme .sun{opacity:0;transform:rotate(-90deg) scale(.5)}
+html[data-theme=dark] #theme .moon{opacity:1;transform:none}
+#pin{position:absolute;left:50%;top:50%;width:1px;height:1px;view-transition-name:theme-pin;pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){clip-path:circle(0 at 0 0)}
+#akun{display:flex;align-items:center;gap:8px;margin:0;color:var(--sub);font-size:15px}
+#akun img{width:28px;height:28px;border-radius:50%}
 html:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
 dialog,textarea{overscroll-behavior:contain}dialog::backdrop{touch-action:none}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><button class="glass ic" id="back" aria-label="Kembali"></button><button class="glass ic" id="reload" aria-label="Muat ulang"></button><button class="glass ic" id="theme" aria-label="Ganti mode terang atau gelap"></button><button class="glass ic" id="view" aria-label="Ganti tampilan"></button></header>
-<main><h1 id="title"></h1><p id="count"></p><div id="list"></div></main>
+<main><p id="akun" hidden></p><h1 id="title"></h1><p id="count"></p><div id="list"></div></main>
 <footer><input class="glass" id="q" type="search" placeholder="Cari" aria-label="Cari"><button class="glass ic" id="add" aria-label="Tambah"></button></footer>
 <dialog class="glass" id="dlg"></dialog><div class="glass" id="toast" role="status"></div><input type="file" id="up" multiple hidden><input type="file" id="updir" webkitdirectory hidden>
 <script>
@@ -709,7 +716,7 @@ const enc=p=>p.split('/').map(encodeURIComponent).join('/'), base=()=>'repos/'+r
 const ref=()=>'?ref='+encodeURIComponent(repo.default_branch);
 async function load(){
   const at=[repo,path]; $('title').textContent=repo?path.split('/').pop()||repo.name:'RepoKu';
-  $('back').hidden=!repo; $('q').value=''; items=[]; animate($('title')); draw('Memuat…');
+  $('back').hidden=!repo; $('akun').hidden=!!repo; $('q').value=''; items=[]; animate($('title')); draw('Memuat…');
   try{
     let data=[];
     if(repo){try{data=await api(base()+'/contents/'+enc(path)+ref())}catch(e){if(e.status!=404||path)throw e}}
@@ -910,21 +917,34 @@ $('reload').onclick=()=>load();
 $('view').onclick=()=>{grid=!grid;icon($('view'),grid?'list':'grid');draw()};
 $('q').oninput=()=>draw();
 const root=document.documentElement;
-function setTheme(t){root.dataset.theme=t;icon($('theme'),t=='dark'?'sun':'moon');try{localStorage.tema=t}catch(e){}}
+$('theme').innerHTML=['sun','moon'].map(n=>'<svg class="'+n+'" viewBox="0 0 24 24" aria-hidden="true">'+PATH[n]+'</svg>').join('')+'<span id="pin"></span>';
+function setTheme(t){root.dataset.theme=t;try{localStorage.tema=t}catch(e){}}
 let tema; try{tema=localStorage.tema}catch(e){}
 setTheme(tema||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+let switching=false;
 $('theme').onclick=()=>{
+  if(switching)return;
   const next=root.dataset.theme=='dark'?'light':'dark';
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return setTheme(next);
-  if($('veil'))return;
-  const r=$('theme').getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
-  const end=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+120;
-  const v=el('div'); v.id='veil'; v.style.background=next=='dark'?'#000':'#f2f2f7'; document.body.append(v);
-  v.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+end+'px at '+x+'px '+y+'px)']},{duration:500,easing:'ease-in',fill:'forwards'}).onfinish=()=>{
-    setTheme(next);
-    v.animate({opacity:[1,0]},{duration:350,fill:'forwards'}).onfinish=()=>v.remove();
-  };
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return setTheme(next);
+  switching=true;
+  const vt=document.startViewTransition(()=>setTheme(next));
+  vt.ready.then(()=>{
+    const r=$('pin').getBoundingClientRect();
+    let x=r.left+.5, y=r.top+.5;
+    const g=getComputedStyle(root,'::view-transition-group(theme-pin)').transform;
+    if(g&&g!='none'){const m=new DOMMatrix(g);x=m.m41+.5;y=m.m42+.5}
+    const box=getComputedStyle(root,'::view-transition-group(root)');
+    const w=parseFloat(box.width)||innerWidth, h=parseFloat(box.height)||innerHeight;
+    const end=Math.hypot(Math.max(x,w-x),Math.max(y,h-y));
+    root.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+end+'px at '+x+'px '+y+'px)']},
+      {duration:800,easing:'ease-in-out',fill:'forwards',pseudoElement:'::view-transition-new(root)'});
+  }).catch(()=>{});
+  vt.finished.finally(()=>switching=false);
 };
+api('user').then(u=>{
+  const img=el('img'); img.src=u.avatar_url; img.alt='';
+  $('akun').replaceChildren(img,el('span',u.name?u.name+' (@'+u.login+')':'@'+u.login));
+}).catch(()=>{});
 repo=history.state?.repo||null; path=history.state?.path||'';
 load();
 </script></body></html>'''
@@ -949,7 +969,7 @@ class H(BaseHTTPRequestHandler):
         p = self.path[4:]
         route = p.split("?")[0]
         ok = self.path.startswith("/gh/") and ".." not in route and (
-            (route == "user/repos" and self.command in ("GET", "POST")) or route.startswith("repos/"))
+            (route == "user" and self.command == "GET") or (route == "user/repos" and self.command in ("GET", "POST")) or route.startswith("repos/"))
         if self.command == "DELETE" and "/contents/" not in route and not re.fullmatch(r"repos/[^/]+/[^/]+", route):
             ok = False
         if not ok or not secrets.compare_digest(self.headers.get("X-Key", "").encode(), KEY.encode()):
