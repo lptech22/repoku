@@ -3,7 +3,7 @@
 - Tujuan: kelola repo GitHub dari Termux
 - Repo: lptech22/repoku (branch main, publik)
 - Stack: Bash, git, gh, gum, nano, curl
-- File: repoku.sh (versi v1.45)
+- File: repoku.sh (versi v1.46)
 
 ## Keputusan
 - Update diambil dari raw GitHub; naikkan VERSI tiap rilis
@@ -17,7 +17,7 @@
 - Halaman pindah: bar bawah sama seperti mode pilih (ikon X, Folder baru, ikon pindah)
 - Semua dropdown: ketuk di luar hanya menutup, tidak memicu apa pun di bawahnya
 
-## Rencana v1.46 (setelah v1.45 lolos uji)
+## Upload di Web UI (v1.46)
 - Satu tombol Upload membuka pemilih file sendiri, hanya memori Internal
 - Centang di kanan, muncul setelah tekan lama; bar: Batal, Pilih semua, Upload (n)
 - Mode centang: ketuk file = centang/lepas; folder dicentang hanya lewat bulatan, ketuk folder = masuk
@@ -31,5 +31,5 @@
 - teruji: loading, isi repo (folder, waktu, warna kursor)
 - jalan: instalasi via curl, update dari GitHub, uninstall, upload banyak file (belum diuji di Termux)
 - belum diuji di Termux: hapus file/folder dengan tombol hapus
-- belum diuji di Termux: Web UI
-- v1.45 (menu ☰, ketuk luar menutup dropdown, halaman pindah): menunggu uji di Termux
+- v1.45 (menu ☰, ketuk luar menutup dropdown, halaman pindah): lolos uji
+- v1.46 (pemilih file sendiri): menunggu uji di Termux
