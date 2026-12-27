@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.38 by LP Tech
-VERSI="v1.38"
+# RepoKu v1.39 by LP Tech
+VERSI="v1.39"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
@@ -679,7 +679,15 @@ html:has(#full:not([hidden])){overflow:hidden}
 .kode.desktop textarea{touch-action:pan-x pan-y}
 .pop,.zoom{position:fixed;z-index:1;display:flex;background:var(--card);box-shadow:0 4px 18px #0005;border-radius:12px;overflow:hidden}
 .pop button,.zoom button{padding:10px 12px;font-size:14px;white-space:nowrap}.pop button+button,.zoom button+button{border-left:.5px solid var(--line)}.pop .bad{color:var(--red)}
-.zoom{right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px)}.zoom button{min-width:44px}
+.zoom{right:20px;bottom:calc(env(safe-area-inset-bottom) + 90px)}.zoom button{min-width:44px}
+:root{--e-bg:#fff;--e-fg:#000;--e-gut:#237893;--kw:#0000ff;--str:#a31515;--com:#008000;--num:#098658;--tag:#800000;--attr:#e50000;--fn:#795e26}
+html[data-theme=dark]{--e-bg:#1e1e1e;--e-fg:#d4d4d4;--e-gut:#858585;--kw:#569cd6;--str:#ce9178;--com:#6a9955;--num:#b5cea8;--tag:#569cd6;--attr:#9cdcfe;--fn:#dcdcaa}
+.kode{background:var(--e-bg);color:var(--e-fg)}.kode pre{color:var(--e-gut)}.kode textarea{color:var(--e-fg);background:none;tab-size:2}
+.isi{position:relative;flex:1;min-width:0}.isi textarea,.kode .warna{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:10px 10px 60px;border:0;font:inherit;letter-spacing:0;white-space:pre;tab-size:2}
+.kode .warna{color:var(--e-fg);text-align:left;pointer-events:none}.isi.berwarna textarea{color:transparent;caret-color:var(--e-fg)}.isi textarea::selection{background:#3390ff55}
+.warna i{font-style:normal}.warna .kw{color:var(--kw)}.warna .str{color:var(--str)}.warna .com{color:var(--com)}.warna .num{color:var(--num)}.warna .tag{color:var(--tag)}.warna .attr{color:var(--attr)}.warna .fn{color:var(--fn)}
+.tombol-kode{display:flex;gap:6px;overflow-x:auto;flex:none}.tombol-kode button{flex:none;min-width:40px;height:40px;border-radius:10px;background:var(--card);font:16px ui-monospace,monospace}
+.status{display:flex;justify-content:space-between;padding:0 8px;color:var(--sub);font-size:12px}
 .row .thumb{width:38px;height:38px;flex:none;object-fit:cover;border-radius:8px;background:#7878801f}.grid .thumb{width:72px;height:64px}
 #toast{position:fixed;left:50%;translate:-50%;bottom:90px;padding:12px 20px;z-index:4;width:max-content;max-width:90%}
 #toast{transition:opacity .25s,translate .3s}
@@ -1005,6 +1013,36 @@ function newFile(){
     edit({name:v,path:dir?dir+'/'+v:v,size:0,baru:true},true);
   },'go',n);
 }
+// pewarna sintaks sederhana, tanpa pustaka luar
+const esc=t=>t.replace(/&/g,'&amp;').replace(/\x3c/g,'&lt;');
+function token(src,aturan){
+  const re=new RegExp(aturan.map(a=>'('+a[1].source+')').join('|'),'gm'); let out='',akhir=0,m;
+  while((m=re.exec(src))){
+    if(!m[0]){re.lastIndex++;continue}
+    const k=m.slice(1).findIndex(x=>x!==undefined), c=aturan[k][0];
+    out+=esc(src.slice(akhir,m.index))+(typeof c=='function'?c(m[0]):'<i class="'+c+'">'+esc(m[0])+'</i>'); akhir=re.lastIndex;
+  }
+  return out+esc(src.slice(akhir));
+}
+const STR=/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/, NUM=/\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b/;
+const KATA=/\b(?:abstract|and|as|async|await|break|case|catch|class|const|continue|crate|def|default|defer|del|do|done|echo|elif|else|enum|esac|except|export|extends|false|False|fi|final|finally|fn|for|from|fun|func|function|if|impl|implements|import|in|instanceof|interface|is|lambda|let|local|match|mod|mut|new|nil|None|not|null|or|override|package|pass|private|protected|pub|public|raise|return|static|struct|super|switch|then|this|throw|true|True|try|type|typeof|use|val|var|void|when|while|with|yield|int|float|double|char|bool|boolean|string)\b/;
+const C=[['com',/\/\*[\s\S]*?(?:\*\/|$)|\/\/.*/],['str',/`(?:\\[\s\S]|[^`\\])*`?/],['str',STR],['kw',KATA],['num',NUM],['fn',/\b[A-Za-z_$][\w$]*(?=\()/]];
+const PAGAR=[['com',/(?:^|\s)#.*/],['str',/"""[\s\S]*?(?:"""|$)/],['str',STR],['attr',/^[ \t-]*[\w.-]+(?=\s*[:=](?:\s|$))/],['kw',KATA],['num',NUM],['fn',/\b[A-Za-z_]\w*(?=\()/]];
+const CSS=[['com',/\/\*[\s\S]*?(?:\*\/|$)/],['str',STR],['attr',/[\w-]+(?=\s*:[^{}\n]*(?:;|\}|$))/],['num',/#[\da-fA-F]{3,8}\b|-?\b\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw|s|ms|deg)?/],['tag',/[^{}\s;:,()][^{};]*(?=\{)/],['kw',/@[\w-]+|!important/]];
+const tagHtml=t=>token(t,[['tag',/^\x3c\/?[\w:-]+|\/?>$/],['str',/"[^"]*"?|'[^']*'?/],['attr',/[\w:@.-]+(?=\s*=)/]]);
+const MARKUP=[['com',/\x3c!--[\s\S]*?(?:-->|$)/],['kw',/\x3c![^>]*>/],[tagHtml,/\x3c\/?[A-Za-z](?:[^>"']|"[^"]*"|'[^']*')*>?/],['num',/&#?\w+;/]];
+const MD=[['str',/^```[\s\S]*?(?:^```|(?![\s\S]))|`[^`\n]*`/],['kw',/^#{1,6} .*/],['com',/^>.*/],['num',/^[ \t]*(?:[-*+]|\d+\.) /],['fn',/\*\*[^*\n]+\*\*/],['attr',/\[[^\]\n]*\]\([^)\n]*\)/]];
+function warnai(src,ext){
+  if(/^(html?|xml|svg|vue)$/.test(ext))return src.split(/(\x3c(?:script|style)\b[^>]*>[\s\S]*?(?=\x3c\/(?:script|style)>))/i).map((b,k)=>{
+    if(!(k%2))return token(b,MARKUP);
+    const n=b.indexOf('>')+1; return tagHtml(b.slice(0,n))+token(b.slice(n),/^.style/i.test(b)?CSS:C);
+  }).join('');
+  if(/^(css|scss|less)$/.test(ext))return token(src,CSS);
+  if(/^(m?js|cjs|jsx|tsx?|json|java|kts?|gradle|c|h|cpp|cc|hpp|go|rs|php|swift|dart)$/.test(ext))return token(src,C);
+  if(/^(py|sh|bash|zsh|ya?ml|toml|ini|conf|env|properties|gitignore|rb)$/.test(ext))return token(src,PAGAR);
+  if(/^(md|markdown)$/.test(ext))return token(src,MD);
+  return null;
+}
 async function edit(i,dariMenu){  // dari daftar: preview; dari menu: langsung edit
   const gagal=()=>dariMenu?toast('File ini bukan teks, tidak bisa diedit'):actions(i);
   if(i.size>1048576)return actions(i);
@@ -1012,11 +1050,11 @@ async function edit(i,dariMenu){  // dari daftar: preview; dari menu: langsung e
   let text='';
   if(!i.baru)try{text=await teks(await api(base()+'/contents/'+enc(i.path)+ref(),'GET',0,true))}catch(e){return gagal()}
   if(!repo||base()!==to.b||path!==view||full)return;
-  const t=el('textarea'), no=el('pre'), kode=el('div',0,'kode'), crlf=text.includes('\r\n');
+  const t=el('textarea'), no=el('pre'), kode=el('div',0,'kode'), isiKode=el('div',0,'isi'), warna=el('pre',0,'warna'), status=el('div',0,'status'), crlf=text.includes('\r\n');
   t.value=text; t.spellcheck=false; t.wrap='off'; t.autocapitalize='off'; t.setAttribute('autocorrect','off'); t.setAttribute('aria-label','Isi '+i.name);
   let awal=t.value, sha=i.sha, baru=i.baru;
   const nomor=()=>{no.textContent=t.value.split('\n').map((_,k)=>k+1).join('\n');no.scrollTop=t.scrollTop};
-  t.oninput=nomor; t.onscroll=()=>no.scrollTop=t.scrollTop; kode.append(no,t); nomor();
+  isiKode.append(warna,t); kode.append(no,isiKode);
   const simpan=()=>{
     const isi=t.value;
     if(isi===awal&&!baru)return toast('Belum ada perubahan');
@@ -1029,12 +1067,36 @@ async function edit(i,dariMenu){  // dari daftar: preview; dari menu: langsung e
     try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();if(!document.execCommand('copy'))return toast('Gagal menyalin')}
     toast('Tersalin');
   };
-  const ganti=(v,a,z)=>{t.setRangeText(v,a,z,'end');nomor();t.focus()};
-  let pop=null;
+  const ext=i.name.split('.').pop().toLowerCase(); let antre=0;
+  const gulir=()=>{no.scrollTop=warna.scrollTop=t.scrollTop;warna.scrollLeft=t.scrollLeft};
+  const posisiKursor=()=>{const b=t.value.slice(0,t.selectionStart).split('\n');status.replaceChildren(el('span','Baris '+b.length+', kolom '+(b[b.length-1].length+1)),el('span',ext.toUpperCase()+(crlf?'  CRLF':'  LF')))};
+  const lukis=()=>{antre=0;const h=t.value.length<150000?warnai(t.value,ext):null;isiKode.classList.toggle('berwarna',h!==null);warna.innerHTML=h===null?'':h+' ';gulir()};
+  const segar=()=>{nomor();posisiKursor();if(!antre)antre=requestAnimationFrame(lukis)};
+  const sisip=(v,a,z)=>{  // lewat execCommand supaya bisa di-undo
+    t.focus(); if(a!==undefined)t.setSelectionRange(a,z);
+    if(!document.execCommand(v?'insertText':'delete',false,v)){t.setRangeText(v,t.selectionStart,t.selectionEnd,'end');segar()}
+  };
+  const ganti=(v,a,z)=>sisip(v,a,z);
+  t.onkeyup=t.onclick=posisiKursor;
+  t.onkeydown=e=>{
+    if(t.readOnly)return;
+    if(e.key=='Tab'){e.preventDefault();sisip('  ')}
+    else if(e.key=='Enter'&&!e.isComposing){  // indentasi otomatis
+      const baris=t.value.slice(0,t.selectionStart).split('\n').pop();
+      e.preventDefault(); sisip('\n'+baris.match(/^[ \t]*/)[0]+(/[{[(]$/.test(baris)?'  ':''));
+    }
+  };
+  const tombolKode=el('div',0,'tombol-kode');
+  for(const [k,aksi,label] of [['↶',()=>{t.focus();document.execCommand('undo')},'Urungkan'],['↷',()=>{t.focus();document.execCommand('redo')},'Ulangi'],['⇥',()=>sisip('  '),'Tab'],
+    ...[...'<>/{}()[];:="\'!#.-_'].map(c=>[c,()=>sisip(c),c])]){
+    const x=tombol(k,aksi); x.setAttribute('aria-label',label); x.onpointerdown=v=>v.preventDefault(); tombolKode.append(x);  // keyboard tetap terbuka
+  }
+  const tema=ubah=>ikon(root.dataset.theme=='dark'?'sun':'moon','Mode gelap atau terang',()=>{setTheme(root.dataset.theme=='dark'?'light':'dark');ubah()});
+  let pop=null, dibuka=0;
   const tutupPop=()=>{pop?.remove();pop=null};
   t.oncontextmenu=e=>{  // tekan lama saat mode edit: menu kecil di dekat jari
     if(t.readOnly)return;
-    e.preventDefault(); tutupPop();
+    e.preventDefault(); tutupPop(); dibuka=Date.now();
     const item=(label,fn,cls)=>{const x=tombol(label,()=>{tutupPop();fn()},cls);x.onpointerdown=v=>v.preventDefault();return x};  // fokus dan seleksi tetap
     pop=el('div',0,'pop');
     pop.append(item('Pilih semua',()=>{t.focus();t.select()}),
@@ -1047,11 +1109,11 @@ async function edit(i,dariMenu){  // dari daftar: preview; dari menu: langsung e
     pop.style.top=(e.clientY-h-16>8?e.clientY-h-16:e.clientY+24)+'px';
   };
   t.onpointerdown=tutupPop;
-  t.oninput=()=>{tutupPop();nomor()}; t.onscroll=()=>{tutupPop();no.scrollTop=t.scrollTop};
+  t.oninput=()=>{tutupPop();segar()}; t.onscroll=()=>{if(Date.now()-dibuka>500)tutupPop();gulir()};
   // mode desktop: huruf diperkecil supaya baris panjang terlihat, bisa zoom
   let desktop=false, fs=8, jarak=0;
   const zoom=el('div',0,'zoom');
-  const ukur=v=>{fs=Math.max(5,Math.min(24,v));kode.style.setProperty('--fs',desktop?fs+'px':'13px');no.scrollTop=t.scrollTop};
+  const ukur=v=>{fs=Math.max(5,Math.min(24,v));kode.style.setProperty('--fs',desktop?fs+'px':'13px');gulir()};
   const kecil=tombol('−',()=>ukur(Math.round(fs)-1)), besar=tombol('+',()=>ukur(Math.round(fs)+1));
   kecil.setAttribute('aria-label','Perkecil'); besar.setAttribute('aria-label','Perbesar'); zoom.append(kecil,besar);
   const rentang=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
@@ -1065,13 +1127,14 @@ async function edit(i,dariMenu){  // dari daftar: preview; dari menu: langsung e
     t.readOnly=false; tutupPop(); kode.classList.toggle('desktop',desktop); ukur(fs);
     const mode=ikon(desktop?'hp':'desktop',desktop?'Mode biasa':'Mode desktop',()=>{desktop=!desktop;modeEdit();toast(desktop?'Mode desktop: cubit untuk zoom':'Mode biasa')});
     const s=ikon('simpan','Simpan',simpan); s.classList.add('go');
-    $('full').replaceChildren(bar('',nama(),mode,s),kode,...(desktop?[zoom]:[]));
+    $('full').replaceChildren(bar('',nama(),tema(modeEdit),mode,s),kode,status,tombolKode,...(desktop?[zoom]:[])); posisiKursor();
   };
   layar(()=>baru||t.value!==awal);
+  segar();
   if(dariMenu)return modeEdit();
   t.readOnly=true;
   let isi=kode, rapi=false, md=null;
-  const tampil=()=>$('full').replaceChildren(bar('',nama(),...(/\.(md|markdown)$/i.test(i.name)?[ikon(rapi?'kode':'mata',rapi?'Lihat kode':'Lihat rapi',balik)]:[]),tSalin(),ikon('pensil','Edit',modeEdit)),isi);
+  const tampil=()=>$('full').replaceChildren(bar('',nama(),...(/\.(md|markdown)$/i.test(i.name)?[ikon(rapi?'kode':'mata',rapi?'Lihat kode':'Lihat rapi',balik)]:[]),tema(async()=>{if(md){md=null;if(rapi){md=await markdown(t.value,to.b.slice(6));isi=md}}tampil()}),tSalin(),ikon('pensil','Edit',modeEdit)),isi);
   const balik=async()=>{
     if(rapi){rapi=false;isi=kode;return tampil()}
     try{
