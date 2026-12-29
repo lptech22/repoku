@@ -1,3 +1,7 @@
+## v2.8
+- Perbaikan: pilihan Edit/Hapus dan Ya/Tidak tidak tampil
+- README dilengkapi gambar tampilan
+
 ## v2.7
 - Gaya Termux baru: bingkai dan kursor biru, header dalam kotak, ikon folder dan file
 - Repo privat ditandai ikon gembok di kanan
