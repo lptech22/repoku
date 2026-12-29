@@ -1,3 +1,16 @@
+## v2.7
+- Gaya Termux baru: bingkai dan kursor biru, header dalam kotak, ikon folder dan file
+- Repo privat ditandai ikon gembok di kanan
+- Menu aksi dan konfirmasi mendatar
+- Panah kiri naik, panah kanan membuka
+- Menu bernomor menempel di dasar layar, layar tidak bisa digulir
+- Panah kanan sama dengan Enter, panah kiri kembali
+
+## v2.6
+- Tampilan Termux baru: daftar repo dan isi repo di atas, menu bernomor di bawah
+- Ketik nomor untuk langsung menjalankan menu
+- Menu repo 3 kolom di layar lebar, 2 kolom di layar sempit
+
 ## v2.5
 - Tampilan Web UI dipisah ke file web.html (tampilan dan fitur tidak berubah)
 
