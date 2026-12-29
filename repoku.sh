@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v2.0 by LP Tech
-VERSI="v2.5"
+# RepoKu by LP Tech
+VERSI="v2.7"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 SUMBER_LOG="https://raw.githubusercontent.com/lptech22/repoku/main/CHANGELOG.md"
@@ -23,7 +23,7 @@ pasang() {
   local p c log hijau=$'\e[38;5;114m✓\e[0m'
   log=$(mktemp) || exit 1
   clear
-  printf '\e[1;38;5;212mMemasang RepoKu %s\e[0m\n\n' "$VERSI"
+  printf '\e[1;38;5;39mMemasang RepoKu %s\e[0m\n\n' "$VERSI"
   for p in git gh gum nano curl python; do
     c=$p; [ "$p" != python ] || c=python3
     if ! command -v "$c" >/dev/null; then
@@ -71,9 +71,22 @@ muat() {  # teks, perintah...
 ok()    { gum style --foreground 114 "✓ $*"; }
 gagal() { gum style --foreground 203 "✗ $*"; }
 info()  { gum style --foreground 220 "! $*"; }
-export GUM_INPUT_CURSOR_FOREGROUND=212 GUM_CONFIRM_SELECTED_BACKGROUND=212
-kotak() { gum style --border rounded --border-foreground 212 --padding "0 2" "$@"; }
-pulang() { clear; exec "$0"; }  # ke halaman awal
+export GUM_INPUT_CURSOR_FOREGROUND=39 GUM_CONFIRM_SELECTED_BACKGROUND=39
+kotak() { gum style --border rounded --border-foreground 39 --padding "0 2" "$@"; }
+DI_ALT=""
+TTY_LAMA=""
+tanpa_gema() {  # perintah...; usapan layar mengirim banyak tombol panah sekaligus
+  local rc
+  TTY_LAMA=$(stty -g </dev/tty 2>/dev/null)
+  stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null
+  "$@"; rc=$?
+  pulihkan_tty
+  return $rc
+}
+pulihkan_tty() { [ -z "$TTY_LAMA" ] || stty "$TTY_LAMA" </dev/tty 2>/dev/null; TTY_LAMA=""; }
+masuk_alt()  { DI_ALT=1; printf '\e[?1049h'; }
+keluar_alt() { [ -n "$DI_ALT" ] || return 0; DI_ALT=""; stty echo </dev/tty 2>/dev/null; printf '\e[?25h\e[?1049l'; clear; }
+pulang() { pulihkan_tty; keluar_alt; clear; exec "$0"; }  # ke halaman awal
 cek_home() {  # dipanggil setelah Esc; sisa urutan tombol di SISA
   local ekor=""
   SISA=""; read -rsn2 -t 0.05 SISA </dev/tty
@@ -96,19 +109,28 @@ tengah() {  # teks, lebar, warna
   printf '%*s\e[%sm%s\e[0m\n' "$pad" "" "$3" "$1"
 }
 
-kepala() {
-  clear
-  local akun="○ Belum login" warna="1;38;5;220" lebar garis
-  sudah_login && akun="● ${NAMA:-Login (offline)}" warna="1;38;5;51"
-  lebar=$(stty size 2>/dev/null </dev/tty | cut -d' ' -f2)
-  [[ $lebar =~ ^[1-9][0-9]*$ ]] || lebar=40
-  printf -v garis '%*s' "$lebar" ""
-  garis=${garis// /━}
-  printf '\e[38;5;212m%s\e[0m\n' "$garis"
-  tengah "RepoKu $VERSI" "$lebar" "1"
-  tengah "by LP Tech" "$lebar" "38;5;245"
-  tengah "$akun" "$lebar" "$warna"
-  printf '\e[38;5;212m%s\e[0m\n' "$garis"
+lebar_layar() { local l; l=$(stty size 2>/dev/null </dev/tty | cut -d' ' -f2); [[ $l =~ ^[1-9][0-9]*$ ]] || l=40; echo "$l"; }
+kop() {  # hijau (1 atau kosong), teks, tanda kanan (emoji), baris kedua
+  local l dalam teks=$2 maks kanan=0 garis isi titik="🔴"
+  [ -z "$1" ] || titik="🟢"
+  [ -z "$3" ] || kanan=2
+  l=$(lebar_layar); dalam=$((l - 4)); maks=$((dalam - 4 - kanan))
+  ((${#teks} > maks)) && teks="${teks:0:maks-1}…"
+  printf -v garis '%*s' $((l - 2)) ""; garis=${garis// /─}
+  printf '\e[38;5;39m╭%s╮\e[0m\n' "$garis"
+  printf -v isi '%*s' $((dalam - 3 - ${#teks} - kanan)) ""
+  printf '\e[38;5;39m│\e[0m %s \e[1m%s\e[0m%s%s \e[38;5;39m│\e[0m\n' "$titik" "$teks" "$isi" "$3"
+  if [ -n "$4" ]; then
+    teks=$4; ((${#teks} > dalam)) && teks="…${teks: -(dalam - 1)}"
+    printf -v isi '%*s' $((dalam - ${#teks})) ""
+    printf '\e[38;5;39m│\e[0m \e[38;5;245m%s\e[0m%s \e[38;5;39m│\e[0m\n' "$teks" "$isi"
+  fi
+  printf '\e[38;5;39m╰%s╯\e[0m\n' "$garis"
+}
+kepala() { clear; kop_akun; }
+kop_akun() {
+  if sudah_login; then kop 1 "${NAMA:-Login (offline)} · RepoKu $VERSI"
+  else kop "" "Belum login · RepoKu $VERSI"; fi
 }
 
 matikan_salin() { gh config set clipboard disabled >/dev/null 2>&1; }  # gh baru bisa macet saat menyalin kode tanpa Termux:API
@@ -169,22 +191,6 @@ masuk() {
     ambil_nama; ok "Login berhasil"
   fi
   jeda
-}
-
-daftar_repo() {
-  local data pilih
-  while true; do
-    kepala
-    data=$(muat "Memuat daftar repo..." gh repo list --limit 200 --json name,visibility -q 'sort_by(.visibility != "PRIVATE") | .[] | "\(.name)  [\(.visibility | ascii_downcase)]"') || { gagal "Gagal memuat (cek internet)"; jeda; return; }
-    kepala
-    [ -n "$data" ] || { echo "Belum ada repo."; jeda; return; }
-    local daftar privat; mapfile -t daftar <<<"$data"
-    privat=$(grep -c '\[private\]$' <<<"$data")
-    menu "Repo: ${#daftar[@]} ($privat privat, $((${#daftar[@]} - privat)) publik)" "${daftar[@]}" "← Kembali" || return
-    pilih=$PILIH
-    [ "$pilih" = "← Kembali" ] && return
-    menu_repo "${pilih%% *}"
-  done
 }
 
 # ---- file di repo ----
@@ -248,9 +254,10 @@ pilih_sumber() {  # hasil di array SUMBER
     AWAL=0  # kursor tetap di pilihan sebelumnya
     for i in "${!ITEM[@]}"; do [ "${ITEM[i]}" = "$terakhir" ] && AWAL=$i; done
     BUKA=""
-    pilih_isi "$di" || return 1
+    panah=1 pilih_isi "$di" || return 1
     p=${ITEM[POS]}; terakhir=$p
-    if [ -n "$BUKA" ]; then  # panah kanan hanya untuk membuka folder
+    [ -z "$KIRI" ] || { di=$(dirname "$di"); tandai=(); continue; }
+    if [ -n "$BUKA" ] && { [ -n "$mode" ] || [[ $p == */ ]]; }; then  # mode tandai: kanan hanya membuka folder
       [[ $p == */ ]] && { di="$di/${p%/}"; tandai=(); }
       continue
     fi
@@ -358,7 +365,7 @@ susun_isi() {  # folder; hasil di array NAMA_ISI, LABEL, TAMPIL
   while IFS=$'\t' read -r t n; do ubah["$n"]=$t; done < <(waktu_ubah "$1")
   lebar=$(stty size 2>/dev/null </dev/tty | cut -d' ' -f2)
   [[ $lebar =~ ^[1-9][0-9]*$ ]] || lebar=40
-  ((lebar -= 3))  # ruang kursor gum
+  ((lebar -= 6))  # tepi dan ikon
   printf -v sekarang '%(%s)T' -1
   isi=$(ls -1Ap "$DIR/$1" | grep -vx '\.git/' | sort -f)
   NAMA_ISI=("← Kembali"); LABEL=("${NAMA_ISI[@]}"); TAMPIL=("${NAMA_ISI[@]}")
@@ -371,31 +378,115 @@ susun_isi() {  # folder; hasil di array NAMA_ISI, LABEL, TAMPIL
       kiri=$((maks / 2)); teks="${n:0:kiri}…${n: -(maks - kiri - 1)}"
     fi
     printf -v baris '%*s' $((lebar - ${#teks} - ${#w} > 1 ? lebar - ${#teks} - ${#w} : 1)) ""
-    NAMA_ISI+=("$n"); LABEL+=("$teks$baris$w")
+    local ikon="📄"; [[ $n != */ ]] || ikon="📁"
+    NAMA_ISI+=("$n"); LABEL+=("$ikon $teks$baris$w")
     if [[ $n == */ ]]; then teks=$'\e[1;38;5;39m'$teks$'\e[0m'; fi
-    TAMPIL+=("$teks$baris"$'\e[38;5;245m'"$w"$'\e[0m')
+    TAMPIL+=("$ikon $teks$baris"$'\e[38;5;245m'"$w"$'\e[0m')
   done < <(grep '/$' <<<"$isi"; grep -v '/$' <<<"$isi")
 }
 
 # menu sendiri: baris di bawah kursor memakai warna kursor
-pilih_isi() {  # judul; pakai LABEL dan TAMPIL; hasil: nomor di POS
-  local n=${#LABEL[@]} tinggi=14 atas=0 i tombol SISA baris
+gambar_kisi() {  # pakai kisi ("nomor|label|merah"), kolom, lebar_kisi; nomor urut ke bawah
+  local n=${#kisi[@]} baris r c i w sisa garis nomor label merah teks isi warna
+  baris=$(((n + kolom - 1) / kolom))
+  w=$(((lebar_kisi - kolom - 1) / kolom))
+  sisa=$((lebar_kisi - kolom - 1 - w * kolom))
+  _garis() {  # kiri, tengah, kanan
+    local c g s="$1"
+    for ((c = 0; c < kolom; c++)); do
+      printf -v g '%*s' $((w + (c < sisa ? 1 : 0))) ""; s+=${g// /─}
+      ((c < kolom - 1)) && s+=$2
+    done
+    printf '\e[2K\e[38;5;39m%s%s\e[0m\n' "$s" "$3"
+  }
+  _garis ╭ ┬ ╮
+  for ((r = 0; r < baris; r++)); do
+    printf '\e[2K\e[38;5;39m│\e[0m'
+    for ((c = 0; c < kolom; c++)); do
+      i=$((c * baris + r)); nomor="" label="" merah=""
+      ((i < n)) && IFS='|' read -r nomor label merah <<<"${kisi[i]}"
+      teks=""; [ -z "$nomor" ] || teks=" $nomor $label"
+      isi=$((w + (c < sisa ? 1 : 0))); teks=${teks:0:isi}
+      printf -v garis '%*s' $((isi - ${#teks})) ""
+      warna=39; [ -z "$merah" ] || warna=203
+      if [ -n "$teks" ]; then
+        printf '\e[1;38;5;%sm%s\e[0m' "$warna" "${teks:0:2}"
+        [ -z "$merah" ] && warna=255
+        printf '\e[38;5;%sm%s\e[0m' "$warna" "${teks:2}"
+      fi
+      printf '%s\e[38;5;39m│\e[0m' "$garis"
+    done
+    printf '\n'
+  done
+  _garis ╰ ┴ ╯
+}
+
+pilih_isi() { tanpa_gema _pilih_isi "$@"; }
+_pilih_isi() {  # layar menu: tombol yang masuk (usapan) tidak boleh tercetak
+  ((${#KISI[@]})) || { _pilih_isi "$@"; return; }
+  local lama hasil
+  lama=$(stty -g </dev/tty 2>/dev/null)
+  stty -echo </dev/tty 2>/dev/null; printf '\e[?25l'
+  _pilih_isi "$@"; hasil=$?
+  printf '\e[?25h'; [ -z "$lama" ] || stty "$lama" </dev/tty 2>/dev/null
+  return $hasil
+}
+
+_pilih_isi() {  # judul; pakai LABEL dan TAMPIL; hasil: nomor di POS
+  local n=${#LABEL[@]} tinggi=14 atas=0 i tombol SISA baris cadang=8 kaki=0 tinggi_kisi=0 lebar_kisi kolom=2 item
+  local kisi=("${KISI[@]}"); KISI=(); ANGKA=""   # KISI hanya berlaku untuk satu panggilan
+  if ((${#kisi[@]})); then
+    lebar_kisi=$(stty size 2>/dev/null </dev/tty | cut -d' ' -f2)
+    [[ $lebar_kisi =~ ^[1-9][0-9]*$ ]] || lebar_kisi=40
+    [ -n "$TIGA" ] && ((lebar_kisi >= 46)) && kolom=3
+    tinggi_kisi=$(((${#kisi[@]} + kolom - 1) / kolom + 2))
+    cadang=$((${CADANG:-6} + tinggi_kisi + 1))
+  fi
   baris=$(stty size 2>/dev/null </dev/tty | cut -d' ' -f1)
-  [[ $baris =~ ^[0-9]+$ ]] && ((baris - 8 < tinggi)) && tinggi=$((baris > 11 ? baris - 8 : 3))
+  [[ $baris =~ ^[0-9]+$ ]] && ((baris - cadang < tinggi)) && tinggi=$((baris > cadang + 3 ? baris - cadang : 3))
+  local tampil ukuran sisa_baca judul_baris=0
   ((n < tinggi)) && tinggi=$n
+  ULANG=""
+  if ((tinggi_kisi)); then  # daftar mengisi sisa layar, menu tetap di dasar
+    ukuran=$(stty size 2>/dev/null </dev/tty)
+    [ -z "$1" ] || judul_baris=1
+    [[ $baris =~ ^[0-9]+$ ]] || baris=30
+    tinggi=$((baris - ${CADANG:-3} - judul_baris - tinggi_kisi - kaki - 1))  # 1 baris cadangan
+    ((tinggi < 3)) && tinggi=3
+  fi
+  tampil=$((n < tinggi ? n : tinggi))
+  [ -z "$PETUNJUK" ] || kaki=1
+  KIRI=""
   POS=${AWAL:-0}
   ((POS >= n)) && POS=$((n - 1))
-  [ -z "$1" ] || printf '\e[1;38;5;46m%s\e[0m\n' "$1"
+  ((tinggi_kisi)) || [ -z "$1" ] || printf '\e[1;38;5;220m%s\e[0m\n' "$1"
   while true; do
+    if ((tinggi_kisi)); then
+      printf '\e[H\e[2K%s\n' "${KEPALA//$'\n'/$'\n\e[2K'}"
+      [ -z "$1" ] || printf '\e[2K\e[1;38;5;220m%s\e[0m\n' "${1:0:lebar_kisi}"
+    fi
     ((POS < atas)) && atas=$POS
     ((POS >= atas + tinggi)) && atas=$((POS - tinggi + 1))
     printf '\e[?7l'  # baris panjang dipotong, tidak turun baris
-    for ((i = atas; i < atas + tinggi; i++)); do
-      if ((i == POS)); then printf '\e[38;5;212m> %s\e[0m\e[K\n' "${LABEL[i]}"
+    for ((i = atas; i < atas + tampil; i++)); do
+      if ((i == POS)); then printf '\e[38;5;16;48;5;39m  %s\e[K\e[0m\n' "${LABEL[i]}"
       else printf '  %s\e[K\n' "${TAMPIL[i]}"; fi
     done
+    for ((i = tampil; i < tinggi; i++)); do printf '\e[2K\n'; done
     printf '\e[?7h'
-    IFS= read -rsn1 tombol </dev/tty || return 1
+    ((tinggi_kisi)) && gambar_kisi
+    ((kaki)) && printf '\e[2K\e[38;5;245m%s\e[0m' "${PETUNJUK:0:$((lebar_kisi - 1))}"  # tanpa baris baru
+    ((tinggi_kisi)) && printf '\e[J'
+    if ((tinggi_kisi)); then  # gambar ulang jika ukuran layar berubah (keyboard, font)
+      while true; do
+        IFS= read -rsn1 -t 1 tombol </dev/tty; sisa_baca=$?
+        ((sisa_baca > 128)) || break
+        [ "$(stty size 2>/dev/null </dev/tty)" = "$ukuran" ] || { ULANG=1; return 0; }
+      done
+      ((sisa_baca == 0)) || return 1
+    else
+      IFS= read -rsn1 tombol </dev/tty || return 1
+    fi
     if [[ $tombol == $'\e' ]]; then
       cek_home
       case "$SISA" in
@@ -403,25 +494,102 @@ pilih_isi() {  # judul; pakai LABEL dan TAMPIL; hasil: nomor di POS
         "[A"|OA) tombol=k ;;
         "[B"|OB) tombol=j ;;
         "[C"|OC) tombol=l ;;
+        "[D"|OD) tombol=h ;;
         "[3~") tombol=$'\x7f' ;;                        # Delete
       esac
     fi
+    for item in "${kisi[@]}"; do  # angka langsung menjalankan menu
+      [[ $tombol == "${item%%|*}" ]] && { ANGKA=$tombol; echo; return 0; }
+    done
     case "$tombol" in
-      "") return 0 ;;                                     # Enter
+      "") ((kaki)) && echo; return 0 ;;                   # Enter
       k) POS=$(((POS - 1 + n) % n)) ;;
       j) POS=$(((POS + 1) % n)) ;;
-      l) [ -n "$mode" ] && { BUKA=1; return 0; } ;;       # panah kanan
+      h) if [ -z "$tanpa_kiri" ]; then  # kiri = kembali
+           KIRI=1; ((kaki)) && echo; [ -n "$panah" ]; return
+         fi ;;
+      l) ((kaki)) && echo; [ -z "$mode$panah" ] || BUKA=1; return 0 ;;   # kanan = Enter       # panah kanan
       $'\x7f'|$'\b') [ -n "$bisa_hapus" ] && { HAPUS=1; return 0; } ;;  # tombol hapus
     esac
-    printf '\e[%dA' "$tinggi"
+    ((tinggi_kisi)) || printf '\e[%dA' "$tinggi"
   done
+}
+
+mendatar() { tanpa_gema _mendatar "$@"; }
+_mendatar() {  # judul, kursor awal, pilihan...; hasil di POS
+  local judul=$1; POS=$2; shift 2
+  local o=("$@") n=$# l dalam i r baris=0 pakai=0 w tombol SISA garis kiri
+  local -a di lebar_baris
+  l=$(lebar_layar); dalam=$((l - 4))
+  ((${#judul} > dalam)) && judul="${judul:0:dalam-1}…"
+  for ((i = 0; i < n; i++)); do
+    w=$((${#o[i]} + 2))
+    ((pakai > 0 && pakai + w > dalam)) && { ((baris++)); pakai=0; }
+    di[i]=$baris; ((pakai += w)); lebar_baris[baris]=$pakai
+  done
+  ((baris++))
+  printf -v garis '%*s' $((l - 2)) ""; garis=${garis// /─}
+  while true; do
+    printf '\e[2K\e[38;5;39m╭%s╮\e[0m\n' "$garis"
+    kiri=$(((dalam - ${#judul}) / 2))
+    printf '\e[2K\e[38;5;39m│\e[0m %*s\e[1;38;5;220m%s\e[0m%*s \e[38;5;39m│\e[0m\n' "$kiri" "" "$judul" $((dalam - ${#judul} - kiri)) ""
+    for ((r = 0; r < baris; r++)); do
+      kiri=$(((dalam - lebar_baris[r]) / 2)); ((kiri < 0)) && kiri=0
+      printf '\e[38;5;39m│\e[0m %*s' "$kiri" ""
+      for ((i = 0; i < n; i++)); do
+        ((di[i] == r)) || continue
+        if ((i == POS)); then printf '\e[38;5;16;48;5;39m %s \e[0m' "${o[i]}"; else printf ' %s ' "${o[i]}"; fi
+      done
+      w=$((dalam - lebar_baris[r] - kiri)); ((w < 0)) && w=0
+      printf '\e[2K%*s \e[38;5;39m│\e[0m\n' "$w" ""
+    done
+    printf '\e[2K\e[38;5;39m╰%s╯\e[0m\n' "$garis"
+    printf '\e[2K\e[38;5;245m←→ pilih  Enter jalankan  Esc batal\e[0m\n'
+    IFS= read -rsn1 tombol </dev/tty || return 1
+    if [[ $tombol == $'\e' ]]; then
+      cek_home
+      case "$SISA" in
+        "") return 1 ;;
+        "[D"|OD|"[A"|OA) tombol=h ;;
+        "[C"|OC|"[B"|OB) tombol=l ;;
+      esac
+    fi
+    case "$tombol" in
+      "") return 0 ;;
+      h|k) POS=$(((POS - 1 + n) % n)) ;;
+      l|j) POS=$(((POS + 1) % n)) ;;
+    esac
+    printf '\e[%dA' $((baris + 4))
+  done
+}
+
+gum() {  # confirm memakai kotak sendiri, lainnya tetap gum
+  [ "$1" = confirm ] || { command gum "$@"; return; }
+  shift
+  local teks="" ya="Ya" tidak="Tidak" awal=0 POS
+  while (($#)); do
+    case $1 in
+      --default=false) awal=1 ;;
+      --affirmative) ya=$2; shift ;;
+      --negative) tidak=$2; shift ;;
+      *) teks=$1 ;;
+    esac
+    shift
+  done
+  mendatar "$teks" "$awal" "$ya" "$tidak" >/dev/tty && [ "$POS" = 0 ]
 }
 
 menu() {  # judul, pilihan...; hasil di PILIH
   local judul=$1; shift
   local LABEL=("$@") TAMPIL=("$@") POS AWAL=0
-  PILIH=""
-  pilih_isi "$judul" || return 1
+  PILIH="" KIRI=""
+  local o panjang=""
+  for o; do ((${#o} <= 20)) || panjang=1; done
+  if (($# <= 4)) && [ -z "$panjang" ]; then  # pilihan sedikit dan pendek: mendatar
+    mendatar "${judul:-Pilih}" 0 "$@" || return 1
+  else
+    pilih_isi "$judul" || return 1
+  fi
   PILIH=${LABEL[POS]}
 }
 
@@ -435,46 +603,20 @@ hapus_item() {  # path di repo (folder diakhiri /); gagal jika dibatalkan
   rm -rf -- "$DIR/$p" && kirim "Hapus $1"
 }
 
-lihat_file() {
-  local f aksi pesan di="" POS AWAL=0 HAPUS
-  local NAMA_ISI LABEL TAMPIL
-  siap_repo "$1" || return
-  while true; do
-    # folder bisa hilang setelah file terakhirnya dihapus
-    while [ ! -d "$DIR/$di" ]; do naik; done
-    kepala
-    susun_isi "$di"
-    HAPUS=""
-    if bisa_hapus=1 pilih_isi "$1/$di"; then f=${NAMA_ISI[POS]}; else f="← Kembali"; fi
-    if [ -n "$HAPUS" ]; then  # tombol hapus pada pilihan di bawah kursor
-      AWAL=$POS
-      [ "$f" = "← Kembali" ] && continue
-      echo
-      hapus_item "$di$f" && { siap_repo "$1" || return; }
-      continue
-    fi
-    AWAL=0
-    case "$f" in
-      "← Kembali") [ -n "$di" ] || return; naik; continue ;;
-      */) di="$di$f"; continue ;;
-    esac
-    f="$di$f"
-    kepala; kotak "$f"
-    menu "" "Edit" "Hapus" "← Kembali" || continue
-    aksi=$PILIH
-    case "$aksi" in
-      Edit)
-        if [ -s "$DIR/$f" ] && ! grep -Iq . "$DIR/$f"; then gagal "Bukan file teks"; jeda; continue; fi
-        nano "$DIR/$f"
-        git -C "$DIR" diff --quiet && continue
-        pesan=$(gum input --header "Pesan commit" --value "Update $f") || pesan=""
-        if [ -n "$pesan" ]; then kirim "$pesan"; fi
-        siap_repo "$1" || return ;;
-      Hapus)
-        hapus_item "$f" || continue
-        siap_repo "$1" || return ;;
-    esac
-  done
+buka_file() {  # repo, path di repo
+  local f=$2 pesan
+  kepala
+  menu "Kelola file: ${f##*/}" "Edit" "Hapus" "← Kembali" || return
+  case $PILIH in
+    Edit)
+      if [ -s "$DIR/$f" ] && ! grep -Iq . "$DIR/$f"; then gagal "Bukan file teks"; jeda; return; fi
+      nano "$DIR/$f"
+      git -C "$DIR" diff --quiet && return
+      pesan=$(gum input --header "Pesan commit" --value "Update $f") || pesan=""
+      if [ -n "$pesan" ]; then kirim "$pesan"; fi
+      segar=1 ;;
+    Hapus) hapus_item "$f" && segar=1 ;;
+  esac
 }
 
 ubah_visibilitas() {  # repo, tujuan: public|private
@@ -489,32 +631,65 @@ ubah_visibilitas() {  # repo, tujuan: public|private
   gagal "$galat"; jeda; return 1
 }
 
-menu_repo() {
-  local pilih vis ubah
+menu_repo() {  # nama repo: isi repo di atas, menu bernomor di bawah
+  local vis hub papan di="" segar=1 f posisi=0 POS AWAL HAPUS ANGKA judul
+  local mode="" NAMA_ISI LABEL TAMPIL BUKA KIRI KEPALA
   vis=$(muat "Memeriksa repo..." gh repo view "$NAMA/$1" --json visibility -q .visibility 2>/dev/null)
   while true; do
-    case "$vis" in
-      PUBLIC)  ubah="Ubah ke private" ;;
-      PRIVATE) ubah="Ubah ke public" ;;
-      *) ubah="" ;;
-    esac
-    local hub; hub=$(folder_terhubung "$1")
-    kepala; kotak "$1${vis:+  [${vis,,}]}" ${hub:+"Terhubung: $(tampil_jalur "$hub")"}
-    menu "" "Lihat / edit file" "Upload" "Buat folder" "Clone ke HP" "Generate BIN" ${hub:+"Commit" "Pull"} ${ubah:+"$ubah"} "Jadikan proyek Arduino" "Hapus repo" "← Kembali" || return
-    pilih=$PILIH
-    case "$pilih" in
-      "Lihat / edit file") lihat_file "$1" ;;
-      "Upload")      upload "$1" ;;
-      "Buat folder") buat_folder "$1" ;;
-      "Clone ke HP") clone_repo "$1" ;;
-      "Generate BIN") generate_bin "$1" ;;
-      "Commit")      commit_lokal "$hub" ;;
-      "Pull")        pull_lokal "$hub" ;;
-      "Ubah ke public")  ubah_visibilitas "$1" public && vis=PUBLIC ;;
-      "Ubah ke private") ubah_visibilitas "$1" private && vis=PRIVATE ;;
-      "Jadikan proyek Arduino") pilih_papan && jadikan_arduino "$1" "$PAPAN" ;;
-      "Hapus repo")  hapus_repo "$1" && return ;;
-      *) return ;;
+    if [ -n "$segar" ]; then siap_repo "$1" || return; segar=""; fi
+    # folder bisa hilang setelah file terakhirnya dihapus
+    while [ ! -d "$DIR/$di" ]; do naik; done
+    hub=$(folder_terhubung "$1")
+    papan=$(sed -n 's/^board=esp8266:esp8266://p' "$DIR/engine/proyek.txt" 2>/dev/null | head -n1)
+    case $papan in nodemcuv2) papan=NodeMCU ;; d1_mini) papan="D1 mini" ;; generic) papan=ESP8266 ;; esac
+    susun_isi "$di"
+    # baris "Kembali" diganti tombol 0
+    NAMA_ISI=("${NAMA_ISI[@]:1}"); LABEL=("${LABEL[@]:1}"); TAMPIL=("${TAMPIL[@]:1}")
+    ((${#NAMA_ISI[@]})) || { NAMA_ISI=(""); LABEL=("(kosong)"); TAMPIL=("(kosong)"); }
+    masuk_alt; clear
+    KEPALA=$(kop "${hub:+1}" "$1${papan:+ · $papan}" "$([ "$vis" != PRIVATE ] || echo 🔒)" "${hub:+Terhubung: $(tampil_jalur "$hub")}")
+    KISI=("1|Upload" "2|Folder baru" "3|Clone" "4|Generate" "5|Arduino")
+    case $vis in PUBLIC) KISI+=("6|Privat") ;; PRIVATE) KISI+=("6|Publik") ;; esac
+    KISI+=("7|Hapus repo|merah")
+    [ -z "$hub" ] || KISI+=("8|Commit" "9|Pull")
+    KISI+=("0|Kembali")
+    judul=""; [ -z "$di" ] || judul="/$di"
+    HAPUS="" BUKA="" AWAL=$posisi
+    local rc=0
+    TIGA=1 CADANG=$((3 + (${#hub} > 0))) bisa_hapus=1 panah=1 PETUNJUK="← kembali  → buka  ⌫ hapus" pilih_isi "$judul" || rc=1
+    [ -n "$ULANG" ] || keluar_alt
+    if ((rc)); then
+      [ -n "$di" ] || return
+      naik; posisi=0; continue
+    fi
+    [ -z "$ULANG" ] || { posisi=$POS; continue; }
+    posisi=$POS; f=${NAMA_ISI[POS]}
+    if [ -n "$KIRI" ]; then
+      [ -n "$di" ] || return
+      naik; posisi=0; continue
+    fi
+    if [ -n "$HAPUS" ]; then
+      [ -n "$f" ] || continue
+      kepala; hapus_item "$di$f" && segar=1
+      continue
+    fi
+    case $ANGKA in
+      "") case $f in
+            "") ;;
+            */) di="$di$f"; posisi=0 ;;
+            *) buka_file "$1" "$di$f" ;;
+          esac ;;
+      1) upload "$1"; segar=1 ;;
+      2) buat_folder "$1"; segar=1 ;;
+      3) clone_repo "$1" ;;
+      4) generate_bin "$1"; segar=1 ;;
+      5) pilih_papan && { jadikan_arduino "$1" "$PAPAN"; segar=1; } ;;
+      6) if [ "$vis" = PUBLIC ]; then ubah_visibilitas "$1" private && vis=PRIVATE
+         else ubah_visibilitas "$1" public && vis=PUBLIC; fi ;;
+      7) hapus_repo "$1" && return ;;
+      8) commit_lokal "$hub"; segar=1 ;;
+      9) pull_lokal "$hub" ;;
+      0) [ -n "$di" ] || return; naik; posisi=0 ;;
     esac
   done
 }
@@ -669,7 +844,9 @@ pilih_folder() {  # jelajahi Internal; hasil di FOLDER
     kepala
     mapfile -t daftar < <(ls -1p "$di" 2>/dev/null | grep '/$' | sort -f)
     atas=(); [ "$di" = "$INTERNAL" ] || atas=("../")
-    menu "$(tampil_jalur "$di")" "✓ Pakai folder ini" "${atas[@]}" "${daftar[@]}" "✕ Batal" || return 1
+    menu "$(tampil_jalur "$di")" "✓ Pakai folder ini" "${atas[@]}" "${daftar[@]}" "✕ Batal" || {
+      [ -n "$KIRI" ] && [ "$di" != "$INTERNAL" ] && { di=${di%/*}; continue; }
+      return 1; }
     case "$PILIH" in
       "✓ Pakai folder ini") FOLDER=$di; return 0 ;;
       "✕ Batal") return 1 ;;
@@ -991,20 +1168,21 @@ butuh_nama() {
 bantuan() {
   kepala
   cat <<TEKS
-Pilih menu: tombol panah, lalu Enter
-Kembali   : tombol Esc
+Menu      : ketik nomornya
+Daftar    : tombol panah, lalu Enter
+Kembali   : tombol Esc atau 0
 Hapus     : di isi repo, sorot lalu tekan hapus
 Awal      : tombol HOME
 
 Login   : salin kode, tempel di browser
-Repo    : Daftar repo, lalu pilih repo
+Repo    : pilih di daftar, lalu Enter
 Cepat   : ketik repoku nama-repo
 Upload  : pilih file/folder dari HP
 Web UI  : ketik rkweb
           Ctrl+B background, Ctrl+C berhenti
 Edit    : Ctrl+O, Enter, Ctrl+X
 Clone   : pilih lokasi, bisa dihubungkan
-Generate: buka repo, Generate BIN
+Generate: buka repo, ketik 4
 Commit  : kirim folder terhubung ke GitHub
 Pull    : ambil versi terbaru ke folder
 Update  : ambil versi baru dari GitHub
@@ -1361,7 +1539,8 @@ REPOKU_PY
 }
 
 utama() {
-  local c pilih
+  local c
+  trap 'pulihkan_tty; keluar_alt' EXIT
   for c in git gh gum curl; do
     command -v "$c" >/dev/null || { echo "Jalankan: pkg install $c"; exit 1; }
   done
@@ -1369,25 +1548,74 @@ utama() {
   [ "$1" != --web ] || { web_ui; [ -n "$KE_MENU" ] || exit; set --; }
   cek_update
   [ -z "$1" ] || buka_langsung "$1"
+  halaman_awal
+}
+
+halaman_awal() {  # daftar repo di atas, menu bernomor di bawah (2 kolom)
+  local KEPALA data="" segar=1 judul privat daftar posisi=0 POS AWAL ANGKA pilih
+  local LABEL TAMPIL baris lebar isi
   while true; do
-    kepala
-    if sudah_login; then
-      menu "" "Daftar repo" "Buat repo" "Web UI" "Logout" "Update" "Bantuan" "Uninstall" "Tutup"
-    else
-      menu "" "Login GitHub" "Update" "Bantuan" "Uninstall" "Tutup"
+    if [ -n "$segar" ]; then
+      segar="" data="" daftar=() judul=""
+      if sudah_login; then
+        kepala
+        [ -n "$NAMA" ] || ambil_nama
+        if data=$(muat "Memuat daftar repo..." gh repo list --limit 200 --json name,visibility -q 'sort_by(.visibility != "PRIVATE") | .[] | "\(.name)  [\(.visibility | ascii_downcase)]"'); then
+          [ -z "$data" ] || mapfile -t daftar <<<"$data"
+          privat=$(grep -c '\[private\]$' <<<"$data")
+          judul="Repo: ${#daftar[@]} ($privat privat, $((${#daftar[@]} - privat)) publik)"
+          ((${#daftar[@]})) || daftar=("(belum ada repo)")
+        else daftar=("(gagal memuat, Enter untuk coba lagi)"); fi
+      else daftar=("(belum login)"); fi
     fi
-    pilih=$PILIH
-    case "$pilih" in
-      "Login GitHub") masuk ;;
-      "Daftar repo")  butuh_nama && daftar_repo ;;
-      "Buat repo")    buat_repo ;;
-      "Web UI")       web_ui ;;
-      "Logout")       keluar_akun ;;
-      "Update")       perbarui ;;
-      "Bantuan")      bantuan ;;
-      "Uninstall")    copot ;;
-      *) clear; exit 0 ;;
-    esac
+    masuk_alt; clear
+    KEPALA=$(kop_akun)
+    LABEL=(); lebar=$(lebar_layar)
+    for baris in "${daftar[@]}"; do
+      case $baris in
+        *"[private]") baris=${baris%% *}
+          printf -v isi '%*s' $((lebar - ${#baris} - 5 > 1 ? lebar - ${#baris} - 5 : 1)) ""
+          baris+="$isi🔒" ;;
+        *"[public]") baris=${baris%% *} ;;
+      esac
+      LABEL+=("$baris")
+    done
+    TAMPIL=("${LABEL[@]}")
+    if sudah_login; then
+      KISI=("1|Buat repo" "2|Web UI" "3|Logout" "4|Update" "5|Bantuan" "6|Uninstall|merah" "0|Tutup")
+    else
+      KISI=("1|Login GitHub" "2|Update" "3|Bantuan" "4|Uninstall|merah" "0|Tutup")
+    fi
+    AWAL=$posisi
+    TIGA="" CADANG=3 PETUNJUK="↑↓ pilih  → buka  angka: menu" tanpa_kiri=1 pilih_isi "$judul" || { keluar_alt; clear; exit 0; }
+    [ -n "$ULANG" ] || keluar_alt
+    posisi=$POS pilih=${LABEL[POS]}
+    [ -z "$ULANG" ] || continue
+    if [ -z "$ANGKA" ]; then  # Enter pada daftar
+      case $pilih in
+        "(gagal"*) segar=1 ;;
+        "("*) ;;
+        *) butuh_nama && { menu_repo "${pilih%% *}"; segar=1; } ;;
+      esac
+    elif sudah_login; then
+      case $ANGKA in
+        1) buat_repo; segar=1 ;;
+        2) web_ui; segar=1 ;;
+        3) keluar_akun; segar=1 ;;
+        4) perbarui ;;
+        5) bantuan ;;
+        6) copot ;;
+        0) clear; exit 0 ;;
+      esac
+    else
+      case $ANGKA in
+        1) masuk; segar=1 ;;
+        2) perbarui ;;
+        3) bantuan ;;
+        4) copot ;;
+        0) clear; exit 0 ;;
+      esac
+    fi
   done
 }
 

@@ -54,11 +54,11 @@ Saat Web UI aktif, tekan **Enter** atau ketuk link untuk membukanya lagi. **Ctrl
 
 ## Repo Arduino (ESP8266)
 
-Fitur ini menyiapkan susunan proyek Arduino di GitHub. **Generate BIN**: di Web UI tombol **⋯** pada repo, di Termux buka repo lalu pilih **Generate BIN** (tombol **x** untuk membatalkan), isi versi (kosong = naik otomatis). Bin disimpan di `bin/`; ketuk tombol unduh untuk menyimpannya ke folder Download, lalu flash di alamat `0x0`. Proses hanya bisa dihentikan lewat tombol **✕** lalu **Batalkan**; jangan tutup tab browser. Proyek yang dibuat dengan v2.2: jalankan **Jadikan proyek Arduino** sekali lagi untuk memperbarui resep kompilasi.
+Fitur ini menyiapkan susunan proyek Arduino di GitHub. **Generate BIN**: di Web UI tombol **⋯** pada repo, di Termux buka repo lalu ketik **4** (Generate) (tombol **x** untuk membatalkan), isi versi (kosong = naik otomatis). Bin disimpan di `bin/`; ketuk tombol unduh untuk menyimpannya ke folder Download, lalu flash di alamat `0x0`. Proses hanya bisa dihentikan lewat tombol **✕** lalu **Batalkan**; jangan tutup tab browser. Proyek yang dibuat dengan v2.2: jalankan **Jadikan proyek Arduino** sekali lagi untuk memperbarui resep kompilasi.
 
-**Repo baru:** pilih **Buat repo**, isi nama, pilih **Arduino**, lalu pilih board (NodeMCU, Wemos D1 mini, atau ESP8266 generik).
+**Repo baru:** pilih **Buat repo** (nomor 1), isi nama, pilih **Arduino**, lalu pilih board (NodeMCU, Wemos D1 mini, atau ESP8266 generik).
 
-**Repo lama:** buka menu repo (di Web UI tombol **⋯**), pilih **Jadikan proyek Arduino**. File yang sudah ada tidak ditimpa. Bagian yang hilang dibuat lagi.
+**Repo lama:** buka menu repo (di Web UI tombol **⋯**), pilih **Jadikan proyek Arduino** (di Termux: **Arduino**, nomor 5). File yang sudah ada tidak ditimpa. Bagian yang hilang dibuat lagi.
 
 ```
 nama-repo/
@@ -90,7 +90,9 @@ Kode board: `nodemcuv2`, `d1_mini`, atau `generic`. Library bawaan ESP (misalnya
 
 | Tombol | Fungsi |
 |---|---|
-| ↑ ↓ | Pilih |
+| 0–9 | Jalankan menu bernomor |
+| ↑ ↓ | Pilih di daftar |
+| ← → | Kembali / buka; di kotak aksi untuk memilih |
 | Enter | Buka |
 | ⌫ / Del | Hapus file atau folder yang disorot (di isi repo) |
 | Esc | Kembali / batal |
@@ -105,7 +107,7 @@ Saat RepoKu dibuka dan ada versi baru, muncul daftar perubahan dengan pilihan **
 
 Installer menambahkan `terminal-onclick-url-open=true` ke `~/.termux/termux.properties` agar link bisa diketuk. Baris ini tidak dihapus saat uninstall.
 
-Pilih menu **Uninstall**. Repo hasil clone, login GitHub, dan paket tidak dihapus. Untuk logout, pilih **Logout** dulu.
+Pilih menu **Uninstall** (ketik nomornya). Repo hasil clone, login GitHub, dan paket tidak dihapus. Untuk logout, pilih **Logout** dulu.
 
 ## File
 
