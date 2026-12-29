@@ -1,21 +1,47 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.50 by LP Tech
-VERSI="v1.50"
+# RepoKu v1.51 by LP Tech
+VERSI="v1.51"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 
 pasang() {
   [ -n "$PREFIX" ] || { echo "Jalankan di Termux."; exit 1; }
-  echo "Memasang RepoKu $VERSI..."
-  local p kurang=()
-  for p in git gh gum nano curl; do command -v "$p" >/dev/null || kurang+=("$p"); done
-  if [ ${#kurang[@]} -gt 0 ]; then
-    pkg install -y "${kurang[@]}" || { echo "Gagal. Jalankan: pkg update"; exit 1; }
-  fi
+  local p c log hijau=$'\e[38;5;114m✓\e[0m'
+  log=$(mktemp) || exit 1
+  clear
+  printf '\e[1;38;5;212mMemasang RepoKu %s\e[0m\n\n' "$VERSI"
+  for p in git gh gum nano curl python; do
+    c=$p; [ "$p" != python ] || c=python3
+    if ! command -v "$c" >/dev/null; then
+      if ! DEBIAN_FRONTEND=noninteractive muat "Memasang $p..." pkg install -y -o Dpkg::Options::=--force-confold "$p" </dev/null >"$log" 2>&1; then
+        printf '\e[38;5;203m✗ Gagal memasang %s\e[0m\n\n' "$p"
+        tail -n 5 "$log"; rm -f "$log"
+        printf '\nCoba: pkg update, lalu pasang ulang.\n'
+        exit 1
+      fi
+    fi
+    echo "$hijau $p"
+  done
+  rm -f "$log"
   cp "$0" "$PREFIX/bin/repoku" && chmod +x "$PREFIX/bin/repoku" || exit 1
   printf '#!%s\nexec "%s" --web\n' "$PREFIX/bin/bash" "$PREFIX/bin/repoku" >"$PREFIX/bin/rkweb" && chmod +x "$PREFIX/bin/rkweb" || exit 1
-  echo "Selesai. Ketik: repoku (menu) atau rkweb (Web UI)"
+  echo "$hijau perintah repoku dan rkweb"
+  printf '\n\e[1;38;5;46mSelesai\e[0m\n'
+  judul_bantuan "Cara pakai"
+  baris_bantuan "repoku" "buka menu"
+  baris_bantuan "repoku nama-repo" "buka satu repo"
+  baris_bantuan "rkweb" "buka Web UI"
+  baris_bantuan "termux-setup-storage" "izin memori HP (sekali)"
+  judul_bantuan "Tombol"
+  baris_bantuan "Panah, Enter" "pilih dan buka"
+  baris_bantuan "Esc" "kembali / batal"
+  baris_bantuan "HOME" "halaman awal"
+  baris_bantuan "Hapus (Del)" "hapus di isi repo"
+  echo
 }
+
+judul_bantuan() { printf '\n\e[1;38;5;212m%s\e[0m\n' "$1"; }
+baris_bantuan() { printf '  \e[1;38;5;51m%-22s\e[0m%s\n' "$1" "$2"; }
 
 sudah_login() { gh auth token -h github.com >/dev/null 2>&1; }
 ambil_nama()  { NAMA=""; if sudah_login; then NAMA=$(muat "Memeriksa akun..." gh api user -q .login 2>/dev/null) || NAMA=""; fi; }
