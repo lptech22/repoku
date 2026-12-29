@@ -1,3 +1,6 @@
+## v1.52
+- Ukuran dan waktu ubah di halaman upload dan pindah (Web UI)
+
 ## v1.51
 - Notifikasi update saat RepoKu dibuka
 - Installer baru: paket dipasang otomatis, termasuk Python

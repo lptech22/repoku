@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.51 by LP Tech
-VERSI="v1.51"
+# RepoKu v1.52 by LP Tech
+VERSI="v1.52"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 SUMBER_LOG="https://raw.githubusercontent.com/lptech22/repoku/main/CHANGELOG.md"
@@ -1075,7 +1075,7 @@ async function pilihTujuan(paths){  // penjelajah folder seperti file manager
   const gabung=n=>di?di+'/'+n:n, naik=()=>di.split('/').slice(0,-1).join('/');
   const buka=f=>{di=f;tampil();daftar.scrollTop=0};
   const br=punya.default_branch, b=base(), dicoba=new Set(), kunci=x=>b+'/'+br+'/'+x.path+'@'+x.sha;
-  async function waktuPindah(list){  // waktu commit, hanya diambil saat urut waktu
+  async function waktuPindah(list){  // waktu commit tiap item
     const antre=list.filter(x=>!times.has(kunci(x))&&!dicoba.has(kunci(x)));
     if(!antre.length)return;
     antre.forEach(x=>dicoba.add(kunci(x)));
@@ -1107,10 +1107,12 @@ async function pilihTujuan(paths){  // penjelajah folder seperti file manager
     });
     const isi=semua.filter(x=>x.path.slice(0,x.path.lastIndexOf('/')+1)==(di?di+'/':''))
       .sort((a,c)=>banding(a.type=='tree',c.type=='tree',a.path.split('/').pop(),c.path.split('/').pop(),times.get(kunci(a)),times.get(kunci(c))));
-    if(urutWaktu())waktuPindah(isi);
+    waktuPindah(isi);
     lepasThumb(daftar);
     daftar.replaceChildren(...isi.map(x=>{
       const n=x.path.split('/').pop(), folder=x.type=='tree', dipindah=paths.includes(x.path), row=el('div',0,'row'), tx=el('div',n,'tx');
+      const w=times.get(kunci(x));
+      tx.append(el('small',(folder?'Folder':size(x.size))+(w?', diubah '+lalu(w):'')));
       row.innerHTML=folder?ICON.dir:fileIcon(n); row.append(tx);
       if(!folder)pasangThumb(row,n,x.size,x.sha,()=>blobRepo(b,x.sha),5e6,15e6);
       if(dipindah)tx.append(el('small','Sedang dipindahkan'));
@@ -1163,7 +1165,7 @@ function pemilih(){
     lepasThumb(daftar);
     daftar.replaceChildren(...[...isi].sort((a,c)=>banding(a.dir,c.dir,a.name,c.name,a.t,c.t)).map(x=>{
       const p=penuh(x.name), row=el('div',0,'row'), tx=el('div',x.name,'tx');
-      row.innerHTML=x.dir?ICON.dir:fileIcon(x.name); tx.append(el('small',x.dir?'Folder':size(x.size))); row.append(tx); row.tabIndex=0;
+      row.innerHTML=x.dir?ICON.dir:fileIcon(x.name); tx.append(el('small',(x.dir?'Folder':size(x.size))+', diubah '+lalu(x.t))); row.append(tx); row.tabIndex=0;
       if(!x.dir)pasangThumb(row,x.name,x.size,'L/'+p+'/'+x.t+'/'+x.size,()=>lokal('file?'+alamat(p),true),25e6,50e6);
       const buka=()=>x.dir?muat(p):centang?ubah(p):kirim([p]);
       row.onclick=buka; row.onkeydown=e=>{if(e.key=='Enter')buka()};
