@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # RepoKu v2.0 by LP Tech
-VERSI="v2.2"
+VERSI="v2.3"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 SUMBER_LOG="https://raw.githubusercontent.com/lptech22/repoku/main/CHANGELOG.md"
@@ -544,7 +544,7 @@ jadikan_arduino() {  # repo, papan; file yang sudah ada tidak ditimpa
   if [ ! -f "$DIR/README.md" ] || [ "$(grep -c . "$DIR/README.md")" -le 1 ]; then
     printf '# %s\n\nProyek Arduino (ESP8266).\n\n- Program: file .ino\n- Pengaturan: engine/proyek.txt\n- Library sendiri: library/\n- Hasil bin: bin/ (flash di alamat 0x0)\n' "$1" >"$DIR/README.md"
   fi
-  [ -f "$DIR/.github/workflows/build.yml" ] || cat >"$DIR/.github/workflows/build.yml" <<'YML'
+  cat >"$DIR/.github/workflows/build.yml" <<'YML'
 name: Generate BIN
 on:
   workflow_dispatch:
@@ -572,13 +572,19 @@ jobs:
           arduino-cli core install esp8266:esp8266 --additional-urls "$ESP"
       - name: Pasang library
         run: |
-          sed -n 's/^library=//p' "$NAMA/engine/proyek.txt" | tr -d '\r' | while read -r lib; do
-            arduino-cli lib install "$lib"
+          sed -n 's/^library=//p' "$NAMA/engine/proyek.txt" | tr -d '\r' | while read -r lib || [ -n "$lib" ]; do
+            arduino-cli lib install "$lib" || { echo "::error file=engine/proyek.txt::Library tidak bisa dipasang: $lib"; exit 1; }
           done
       - name: Kompilasi
         run: |
+          set -o pipefail
+          [ -f "$NAMA/$NAMA.ino" ] || { echo "::error::File utama harus bernama $NAMA.ino"; exit 1; }
           papan=$(sed -n 's/^board=//p' "$NAMA/engine/proyek.txt" | tr -d '\r')
-          arduino-cli compile --fqbn "$papan" --libraries "$NAMA/library" --output-dir out "$NAMA"
+          if ! arduino-cli compile --fqbn "$papan" --libraries "$NAMA/library" --output-dir out "$NAMA" 2>&1 | tee log; then
+            sed -nE "s#^.*/$NAMA/([^:]+):([0-9]+):[0-9]+: (fatal )?error: (.*)#::error file=\1,line=\2::\4#p" log | head -n 10
+            grep -q 'error:' log || echo "::error::$(grep . log | tail -n 3 | tr '\n' ' ')"
+            exit 1
+          fi
       - name: Simpan bin
         run: |
           [[ $VERSI =~ ^v[0-9]+(\.[0-9]+)*$ ]]
@@ -588,6 +594,7 @@ jobs:
           git config user.email github-actions@users.noreply.github.com
           git add bin
           git commit -m "BIN $VERSI"
+          git pull --rebase
           git push
 YML
   kirim "Jadikan proyek Arduino"
@@ -1043,7 +1050,8 @@ dialog button,dialog input{display:block;width:100%;min-height:50px;padding:12px
 dialog button{color:var(--blue);font-weight:600;background:color-mix(in srgb,var(--blue) 14%,transparent)}
 dialog .go{background:var(--blue);color:#fff}dialog .bad{background:var(--red);color:#fff}dialog .batal{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
 dialog.alert{margin:auto;max-width:320px;padding:14px}
-dialog.alert{overflow:visible}dialog .duo{display:flex;gap:8px}dialog .pilihan{flex:1;min-width:0;position:relative}dialog .pilihan button{padding:12px 8px}
+dialog.alert{overflow:visible}#full>p.log{flex:1;overflow:auto;white-space:pre-wrap;padding:0 20px 90px;overflow-wrap:anywhere}
+dialog .duo{display:flex;gap:8px}dialog .pilihan{flex:1;min-width:0;position:relative}dialog .pilihan button{padding:12px 8px}
 dialog .opsi{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;border-radius:22px;background:var(--card);box-shadow:0 8px 30px #0005;overflow:hidden}dialog .opsi button{margin:0;border-radius:0;background:none}
 .pair{display:flex;gap:8px;margin-top:8px}.pair button{flex:1;min-height:42px;padding:8px 12px;font-size:15px;white-space:nowrap}
 #full{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
@@ -1102,6 +1110,22 @@ dialog .privat{background:#d97706;color:#fff}dialog .publik{background:#16803c;c
 #toast.ok{background:#1e8e3e;color:#fff}#toast.salah{background:#d93025;color:#fff}
 #toast:empty{opacity:0;pointer-events:none;translate:-50% 16px}
 .load::before{content:"";display:inline-block;width:15px;height:15px;margin-right:10px;vertical-align:-2px;border:2.5px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+.gkartu{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:24px;padding:14px 16px}.gkartu div{min-width:0}.gkartu b{display:block;overflow-wrap:anywhere}.gkartu small{color:var(--sub)}
+.gchip{width:46px;height:46px;flex:none;border-radius:16px;display:grid;place-items:center;color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.gsvg svg,.gchip svg,.gbtn svg,.gdot svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gen{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;width:100%;max-width:696px;margin:0 auto;--w:var(--blue)}.gen.ok{--w:#24a148}.gen.salah{--w:var(--red)}.gen>*{flex:none}
+.gpersen{font-size:34px;font-weight:700;text-align:right;color:var(--w);padding:0 4px}
+.gjalur{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:-6px 4px 0}
+.gjalur i{display:block;height:100%;width:0;border-radius:9px;transition:width .8s;background:linear-gradient(100deg,var(--w) 40%,color-mix(in srgb,var(--w),#fff 55%) 50%,var(--w) 60%) 0/300% 100%;animation:shim 1.6s linear infinite}
+.gtahap{background:var(--card);border-radius:24px;padding:8px 16px}
+.glangkah{display:flex;align-items:center;gap:14px;height:42px;position:relative}.glangkah+.glangkah::before{content:"";position:absolute;left:12px;top:-9px;height:18px;width:2px;background:var(--line)}
+.gdot{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff}.gdot svg{width:16px;height:16px;stroke-width:3}
+.glangkah.tunggu{color:var(--sub)}.glangkah.aktif{font-weight:700}.aktif .gdot{border-color:color-mix(in srgb,var(--blue) 22%,transparent);border-top-color:var(--blue);animation:spin .8s linear infinite}
+.selesai .gdot{background:#24a148;border-color:#24a148}.gagal .gdot{background:var(--red);border-color:var(--red)}
+.gpesan{text-align:center;color:var(--sub);font-size:14px;padding:0 12px;white-space:pre-wrap;overflow-wrap:anywhere}.gen.salah .gpesan{text-align:left;color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);border-radius:18px;padding:12px 16px}
+.gbawah{display:flex;justify-content:space-between;width:100%;max-width:696px;margin:0 auto;padding:0 6px}
+.gbtn{width:60px;height:60px;border-radius:50%;display:grid;place-items:center}.gbtn.tutup{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.gbtn.unduh{color:var(--blue);background:color-mix(in srgb,var(--blue) 18%,transparent)}.gbtn.unduh.mati{color:var(--sub);background:var(--line)}
 @keyframes spin{to{rotate:360deg}}
 button{transition:scale .18s,background-color .25s}button:active{scale:.93}
 .row{transition:background-color .2s,scale .18s}.row:active{scale:.98;background:var(--line)}
@@ -1160,7 +1184,7 @@ function fileIcon(name){
   const isi=tanda.startsWith('<path')?'<g fill="#fff">'+tanda+'</g>':tanda?'<text x="19" y="26" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700" font-size="'+(tanda.length>3?7.5:tanda.length>2?9:11)+'">'+tanda.replace('>','&gt;')+'</text>':'<path stroke="#fff" stroke-width="2" d="M12 16h13M12 21h13M12 26h9"/>';
   return '<svg viewBox="0 0 38 34" aria-hidden="true"><path fill="'+warna+'" d="M9 1h14l8 8v21a3 3 0 01-3 3H9a3 3 0 01-3-3V4a3 3 0 013-3z"/><path fill="#fff" opacity=".45" d="M23 1l8 8h-6a2 2 0 01-2-2z"/>'+isi+'</svg>';
 }
-const PATH={simpan:'<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',desktop:'<path d="M3 5h18v11H3zM9 20h6M12 16v4"/>',hp:'<path d="M7 3h10v18H7zM11 18h2"/>',salin:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>',mata:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',kode:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',pensil:'<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
+const PATH={chip:'<path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',unduh:'<path d="M12 4v11M7 11l5 5 5-5M6 20h12"/>',simpan:'<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',desktop:'<path d="M3 5h18v11H3zM9 20h6M12 16v4"/>',hp:'<path d="M7 3h10v18H7zM11 18h2"/>',salin:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>',mata:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',kode:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',pensil:'<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',reload:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.700"/><path d="M20 4v4.700h-4.700"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
 moon:'<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
 grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>',
@@ -1730,10 +1754,89 @@ function cloneKeHp(r,hub){
 }
 async function repoActions(r,dalam){  // dalam: dibuka dari dalam repo, hanya aksi folder HP
   let hub=''; try{hub=await aksi({aksi:'status',repo:r.full_name})}catch(e){}
-  sheet(r.full_name,[['Clone ke HP',()=>cloneKeHp(r,hub)],['Jadikan proyek Arduino',()=>pilihPapan(papan=>jalankan('Menyiapkan proyek',{aksi:'arduino',repo:r.full_name,papan}))],...(hub?[['Commit',()=>commitHp(r)],['Pull',()=>pullHp(r)]]:[]),...(dalam?[]:[['Unduh ZIP',()=>unduhZip(r)],['Ganti nama',()=>renameRepo(r)],[r.private?'Ubah ke publik':'Ubah ke privat',()=>visibility(r)],['Hapus repo',()=>deleteRepo(r),'bad']])],...(hub?[el('p','Terhubung: '+hub)]:[]));
+  sheet(r.full_name,[['Clone ke HP',()=>cloneKeHp(r,hub)],['Generate BIN',()=>generate(r)],['Jadikan proyek Arduino',()=>pilihPapan(papan=>jalankan('Menyiapkan proyek',{aksi:'arduino',repo:r.full_name,papan}))],...(hub?[['Commit',()=>commitHp(r)],['Pull',()=>pullHp(r)]]:[]),...(dalam?[]:[['Unduh ZIP',()=>unduhZip(r)],['Ganti nama',()=>renameRepo(r)],[r.private?'Ubah ke publik':'Ubah ke privat',()=>visibility(r)],['Hapus repo',()=>deleteRepo(r),'bad']])],...(hub?[el('p','Terhubung: '+hub)]:[]));
 }
 const PAPAN={nodemcuv2:'NodeMCU',d1_mini:'Wemos D1 mini',generic:'ESP8266 generik'};
 const pilihPapan=fn=>sheet('Pilih board',Object.entries(PAPAN).map(([k,n])=>[n,()=>fn(k)]));
+const TAHAP=['Kirim permintaan','Antre di GitHub','Pasang board','Pasang library','Kompilasi','Simpan bin'];
+const tidur=ms=>new Promise(r=>setTimeout(r,ms));
+async function generate(r){
+  if(busy)return toast('Tunggu proses sebelumnya');
+  const R='repos/'+r.full_name; let ada=[];
+  try{
+    await api(R+'/actions/workflows/build.yml').catch(e=>{throw e.status==404?new Error('Jalankan Jadikan proyek Arduino dulu'):e});
+    ada=(await api(R+'/contents/bin').catch(e=>{if(e.status==404)return[];throw e})).map(x=>x.name.startsWith(r.name+'-v')&&x.name.slice(r.name.length+1).match(/^(v\d+(\.\d+)*)\.bin$/)?.[1]).filter(Boolean);
+  }catch(e){return toast(e.message,false)}
+  ada.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const papan=await api(R+'/contents/engine/proyek.txt','GET',0,true).then(b=>b.text()).then(t=>t.match(/^board=.*:(\w+)/m)?.[1]).catch(()=>'');
+  const akhir=ada.at(-1), baru=akhir?akhir.replace(/\d+$/,n=>+n+1):'v1.0';
+  const n=field('','Kosong = '+baru);
+  ask('Generate BIN',akhir?'Versi terakhir: '+akhir:'Belum ada bin.','Generate',()=>{
+    let v=n.value.trim()||baru; if(v[0]!='v')v='v'+v;
+    if(!/^v\d+(\.\d+)*$/.test(v))return toast('Versi seperti v1.2',false);
+    if(ada.includes(v))return toast('Versi '+v+' sudah ada',false);
+    setTimeout(()=>bangun(r,v,({nodemcuv2:'NodeMCU',d1_mini:'Wemos D1 mini'})[papan]||'ESP8266'),350);
+  },'go',n);
+}
+async function bangun(r,v,papan){
+  const R='repos/'+r.full_name, W=R+'/actions/workflows/build.yml', nama=r.name+'-'+v+'.bin';
+  const BATAS=[0,5,10,45,55,90,99], KET=['Mengirim permintaan…','Menunggu giliran di GitHub…','Memasang paket board…','Memasang library…','Sedang mengompilasi program…','Menyimpan file bin…'];
+  let batal=false, kini=0, id=0, persen=0, akhir='', buka=true;
+  const mulai=Date.now(), isi=el('div',0,'gen'), waktu=el('small'), angka=el('div','0%','gpersen'), garis=el('div',0,'gjalur'), batang=el('i'), daftar=el('div',0,'gtahap'), pesan=el('div',0,'gpesan'), bawah=el('div',0,'gbawah');
+  const kartu=el('div',0,'gkartu'), chip=el('span',0,'gchip'), judul=el('div'); icon(chip,'chip'); judul.append(el('b',nama),waktu); kartu.append(chip,judul);
+  garis.append(batang); isi.append(angka,garis,daftar,pesan);
+  const jam=()=>{const d=Math.floor((Date.now()-mulai)/1000);waktu.textContent=papan+' · '+String(d/60|0).padStart(2,'0')+':'+String(d%60).padStart(2,'0')};
+  const maju=()=>{angka.textContent=Math.floor(persen)+'%';batang.style.width=persen+'%'};
+  const gambar=()=>{
+    daftar.replaceChildren(...TAHAP.map((t,k)=>{const s=k<kini?'selesai':k>kini||akhir=='ok'?'tunggu':akhir?'gagal':'aktif', p=el('div',0,'glangkah '+s), d=el('span',0,'gdot');
+      if(s=='selesai'||s=='gagal')icon(d,s=='gagal'?'x':'cek'); p.append(d,el('span',t)); return p}));
+    if(!akhir){persen=Math.max(persen,BATAS[kini]||0);pesan.textContent=batal?'Membatalkan…':KET[kini]||KET[5]} maju();
+  };
+  const detak=setInterval(()=>{jam();persen+=((BATAS[kini+1]||99)-persen)*.03;maju()},1000);
+  const konfirmasi=()=>{const pair=el('div',0,'pair');pair.append(button('Lanjutkan',()=>{}),button('Batalkan',()=>{if(!akhir){batal=true;pesan.textContent='Membatalkan…'}},'bad'));popup('alert',[el('h2','Batalkan proses?'),el('p','Kompilasi di GitHub akan dihentikan.'),pair])};
+  const unduh=async()=>{
+    if(akhir!='ok')return toast(akhir?'Tidak ada file untuk diunduh':'Tunggu sampai selesai');
+    try{toast('Mengunduh…');const a=el('a');a.href=URL.createObjectURL(await api(R+'/contents/bin/'+enc(nama)+'?ref='+encodeURIComponent(r.default_branch),'GET',0,true));a.download=nama;a.click();toast(nama+' diunduh',true)}catch(e){toast(e.message,false)}
+  };
+  const tbX=ikon('x','Batalkan atau tutup',()=>akhir?tutup(load):konfirmasi()), tbU=ikon('unduh','Unduh bin',unduh);
+  tbX.className='gbtn tutup'; tbU.className='gbtn unduh mati'; bawah.append(tbX,tbU);
+  layar(()=>false,kartu,isi,bawah); full.naik=()=>{konfirmasi();return true}; jam(); gambar();
+  const selesai=(hasil,teks)=>{
+    akhir=hasil; clearInterval(detak); jam(); if(hasil=='ok'){persen=100;kini=TAHAP.length;tbU.classList.remove('mati')}
+    isi.classList.add(hasil); gambar(); pesan.textContent=teks;
+    if(buka&&full){full.naik=null;full.lalu=load} if($('dlg').open)$('dlg').close();
+  };
+  try{
+    const runs=async()=>(await api(W+'/runs?event=workflow_dispatch&per_page=5')).workflow_runs;
+    const lama=Math.max(0,...(await runs()).map(x=>x.id));
+    if(batal)return selesai('salah','Dibatalkan');
+    await api(W+'/dispatches','POST',{ref:r.default_branch,inputs:{versi:v}});
+    kini=1; gambar();
+    let job, gagal=0;
+    for(let i=0;;i++){
+      await tidur(3000);
+      try{
+        if(!id){id=(await runs()).filter(x=>x.id>lama).at(-1)?.id||0; if(!id){if(i>20)throw new Error('Proses tidak muncul di GitHub');continue}}
+        if(batal){
+          try{await api(R+'/actions/runs/'+id+'/cancel','POST',{});return selesai('salah','Dibatalkan')}
+          catch(e){if((await api(R+'/actions/runs/'+id)).status!='completed')throw e;batal=false}
+        }
+        const run=await api(R+'/actions/runs/'+id);
+        job=(await api(R+'/actions/runs/'+id+'/jobs')).jobs[0]; gagal=0;
+        for(const s of job?.steps||[]){const k=TAHAP.indexOf(s.name);if(k>0&&s.status!='queued'&&s.status!='pending'&&s.conclusion!='skipped')kini=Math.max(kini,s.conclusion=='success'?k+1:k)}
+        gambar();
+        if(run.status!='completed')continue;
+        if(run.conclusion=='success')break;
+        let an=job?(await api(R+'/check-runs/'+job.id+'/annotations').catch(()=>[])).filter(x=>x.annotation_level=='failure'):[];
+        const jelas=an.filter(x=>!/^Process completed/.test(x.message)); if(jelas.length)an=jelas;
+        kini=Math.min(kini,TAHAP.length-1);
+        return selesai('salah',an.map(x=>(x.path&&x.path!='.github'?x.path+' baris '+x.start_line+':\n':'')+x.message).join('\n\n')||'Gagal ('+run.conclusion+')');
+      }catch(e){if(++gagal>5||/tidak muncul/.test(e.message))throw e}
+    }
+    const info=await api(R+'/contents/bin/'+enc(nama)+'?ref='+encodeURIComponent(r.default_branch)).catch(()=>null);
+    selesai('ok',(info?.size?'Ukuran '+Math.round(info.size/1024)+' KB · ':'')+'flash di alamat 0x0');
+  }catch(e){kini=Math.min(kini,TAHAP.length-1);selesai('salah',e.message+(id?'\nProses di GitHub mungkin masih berjalan.':''))}
+}
 function renameRepo(r){
   const n=field(r.name,'Nama baru');
   ask('Ganti nama repo','Alamat clone dan GitHub Pages bisa berubah.','Ganti',()=>{

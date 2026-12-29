@@ -54,7 +54,7 @@ Saat Web UI aktif, tekan **Enter** atau ketuk link untuk membukanya lagi. **Ctrl
 
 ## Repo Arduino (ESP8266)
 
-Fitur ini menyiapkan susunan proyek Arduino di GitHub. **Generate BIN belum tersedia** dan akan menyusul.
+Fitur ini menyiapkan susunan proyek Arduino di GitHub. **Generate BIN** (Web UI): tombol **⋯** pada repo, pilih **Generate BIN**, isi versi (kosong = naik otomatis). Bin disimpan di `bin/` dan folder Download, lalu flash di alamat `0x0`. Proses hanya bisa dihentikan lewat **Batalkan**; jangan tutup tab browser. Proyek yang dibuat dengan v2.2: jalankan **Jadikan proyek Arduino** sekali lagi untuk memperbarui resep kompilasi.
 
 **Repo baru:** pilih **Buat repo**, isi nama, pilih **Arduino**, lalu pilih board (NodeMCU, Wemos D1 mini, atau ESP8266 generik).
 

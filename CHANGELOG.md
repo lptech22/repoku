@@ -1,3 +1,7 @@
+## v2.3
+- Web UI: Generate BIN dari tombol ⋯, dengan proses bertahap dan pesan error
+- Tampilan proses baru: garis persentase, ikon tahapan, tombol batal dan unduh
+
 ## v2.2
 - Buat repo: pilihan Biasa atau Arduino (ESP8266), dengan pilihan board
 - Menu "Jadikan proyek Arduino" untuk repo lama
