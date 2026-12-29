@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# RepoKu v1.52 by LP Tech
-VERSI="v1.52"
+# RepoKu v1.53 by LP Tech
+VERSI="v1.53"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 SUMBER_LOG="https://raw.githubusercontent.com/lptech22/repoku/main/CHANGELOG.md"
@@ -27,6 +27,12 @@ pasang() {
   cp "$0" "$PREFIX/bin/repoku" && chmod +x "$PREFIX/bin/repoku" || exit 1
   printf '#!%s\nexec "%s" --web\n' "$PREFIX/bin/bash" "$PREFIX/bin/repoku" >"$PREFIX/bin/rkweb" && chmod +x "$PREFIX/bin/rkweb" || exit 1
   echo "$hijau perintah repoku"
+  # agar link bisa diketuk; pilihan yang sudah ada tidak diubah
+  local atur="$HOME/.termux/termux.properties"
+  if ! grep -qsE '^[[:space:]]*terminal-onclick-url-open[[:space:]]*[=:]' "$atur"; then
+    mkdir -p "${atur%/*}" && printf '\nterminal-onclick-url-open=true\n' >>"$atur" &&
+      { termux-reload-settings 2>/dev/null; echo "$hijau ketuk link di Termux"; }
+  fi
   printf '\n\e[1;38;5;46mSelesai\e[0m\nKetik: \e[1;38;5;51mrepoku\e[0m\n'
 }
 
@@ -639,7 +645,7 @@ web_ui() {
   token=$(gh auth token -h github.com 2>/dev/null) || { gagal "Login dulu"; jeda; return; }
   trap : INT  # Ctrl+C menghentikan server saja
   GH_TOKEN=$token WEB_KEY=$kunci RK_VERSI=$VERSI python3 - <<'REPOKU_PY'
-import os, re, json, secrets, urllib.request, urllib.error, urllib.parse
+import os, re, json, secrets, threading, urllib.request, urllib.error, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 TOKEN = os.environ["GH_TOKEN"]
@@ -1730,9 +1736,23 @@ try:
 except OSError:
     server = ThreadingHTTPServer(("127.0.0.1", 0), H)
 url = f"http://127.0.0.1:{server.server_address[1]}/#{KEY}"
-print("Web UI aktif:", url)
-print("Ctrl+C untuk berhenti")
-os.system(f"termux-open-url '{url}' 2>/dev/null")
+print("Web UI aktif:")
+print(f"\033[4;38;5;39m{url}\033[0m")
+print("\033[1;38;5;46mEnter\033[0m buka lagi, \033[1;38;5;203mCtrl+C\033[0m berhenti")
+
+def buka():
+    os.system(f"termux-open-url '{url}' 2>/dev/null")
+
+def tunggu_enter():  # stdin dipakai skrip ini, jadi baca dari terminal
+    try:
+        with open("/dev/tty") as t:
+            for _ in t:
+                buka()
+    except OSError:
+        pass
+
+buka()
+threading.Thread(target=tunggu_enter, daemon=True).start()
 try:
     server.serve_forever()
 except KeyboardInterrupt:

@@ -3,7 +3,7 @@
 - Tujuan: kelola repo GitHub dari Termux
 - Repo: lptech22/repoku (branch main, publik)
 - Stack: Bash, git, gh, gum, nano, curl
-- File: repoku.sh (versi v1.52)
+- File: repoku.sh (versi v1.53)
 
 ## Keputusan
 - Installer memasang semua paket, termasuk Python, satu per satu dengan spinner; akhir installer hanya "Ketik: repoku"
@@ -11,6 +11,7 @@
 - Setelah Tahap 2 (v1.52): ukuran dan waktu ubah di halaman upload dan pindah; preview lewat ketuk ikon di upload
 - Notifikasi update saat repoku dibuka (bukan rkweb), changelog dari CHANGELOG.md, pilihan Update / Nanti
 - Rilis: tambah entri teratas di CHANGELOG.md; upload repoku.sh dulu, baru CHANGELOG.md
+- Installer menyalakan ketuk link di termux.properties, kecuali kuncinya sudah ada
 - Update diambil dari raw GitHub; naikkan VERSI tiap rilis
 - Kembali memakai Esc, halaman awal memakai tombol HOME
 - Menu pilihan buatan sendiri (bukan gum choose)
@@ -39,4 +40,5 @@
 - teruji: v1.51 Tahap 1 (tampilan installer) dan versi di Web UI
 - teruji: v1.51 Tahap 2 (notifikasi update)
 - teruji: v1.52 Tahap 3 (ukuran dan waktu di upload dan pindah)
-- v1.52 Tahap 4 (preview di upload): menunggu uji di Termux
+- teruji: v1.52 Tahap 4 (preview di upload)
+- teruji: v1.53 (Enter buka lagi, ketuk link, warna)

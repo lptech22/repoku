@@ -46,6 +46,8 @@ termux-setup-storage
 - Web UI bergaya Files iOS 26 (menu **Web UI**, butuh Python): jelajahi, preview file dengan tombol salin, editor layar penuh dengan nomor baris mode desktop yang bisa zoom, warna sintaks, baris tombol simbol, pratinjau dan penampil gambar, satu tombol upload dengan pemilih file Internal (banyak file dan folder sekaligus, ketuk ikon untuk preview), unduh, hapus, ganti nama repo, ubah publik/privat, buat repo, waktu perubahan, jalur folder, file baru, ganti nama, pindah, tekan lama untuk pilih beberapa, unduh folder sebagai ZIP, riwayat dan pulihkan versi, unduh ZIP, preview Markdown, urutkan daftar (A–Z, Z–A, terbaru, terlama), mode terang/gelap, info akun di header, ikon berbeda tiap format file, thumbnail gambar dan video
 - Update langsung dari menu Termux
 
+Saat Web UI aktif, tekan **Enter** atau ketuk link untuk membukanya lagi. **Ctrl+C** menghentikan server.
+
 ## Tombol
 
 | Tombol | Fungsi |
@@ -62,5 +64,7 @@ termux-setup-storage
 Saat RepoKu dibuka dan ada versi baru, muncul daftar perubahan dengan pilihan **Update** atau **Nanti**. Bisa juga lewat menu **Update**. Jika gagal, ulangi perintah instalasi.
 
 ## Uninstall
+
+Installer menambahkan `terminal-onclick-url-open=true` ke `~/.termux/termux.properties` agar link bisa diketuk. Baris ini tidak dihapus saat uninstall.
 
 Pilih menu **Uninstall**. Repo hasil clone, login GitHub, dan paket tidak dihapus. Untuk logout, pilih **Logout** dulu.
