@@ -57,8 +57,6 @@
 - teruji: v2.1 (Ctrl+B Web UI di background, berhenti jika sesi Termux ditutup)
 - menyusul: undo/redo
 - v2.2 (repo Arduino: engine/proyek.txt, library/, bin/, build.yml tersembunyi di Web UI): teruji
-- v2.3 (Generate BIN di Web UI): menunggu uji di Termux
-  - Generate BIN sudah berhasil di HP; tampilan baru (persentase perkiraan, X kiri, Unduh kanan, tanpa unduh otomatis) menunggu uji
-  - Belum diuji: pesan error, Batalkan, flash ke ESP
-  - Menyusul setelah lolos: cache paket board di build.yml
+- v2.3 (Generate BIN di Web UI, tampilan baru): teruji, sudah diupload ke GitHub
+- menyusul setelah v2.3: cache paket board di build.yml (belum disetujui)
 - Lisensi: MIT, pemegang hak cipta LP Tech (file LICENSE, bagian Lisensi di README.md); tanpa naik versi
