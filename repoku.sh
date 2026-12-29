@@ -700,7 +700,8 @@ html:has(#full:not([hidden])){overflow:hidden}
 .kode{flex:1;min-height:0;display:flex;background:var(--card);border-radius:20px;overflow:hidden;font:var(--fs,13px)/1.54 ui-monospace,monospace;-webkit-text-size-adjust:none;text-size-adjust:none}
 .kode pre{margin:0;padding:10px 8px 60px;text-align:right;color:var(--sub);font:inherit;overflow:hidden;border-right:.5px solid var(--line);user-select:none}
 .kode textarea{flex:1;min-width:0;padding:10px;font:inherit;white-space:pre;resize:none;outline:0;overscroll-behavior:contain}
-.foto{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;color:var(--sub)}.foto img{max-width:100%;max-height:100%}
+.foto{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;color:var(--sub)}.foto img,.foto video{max-width:100%;max-height:100%}.foto audio{width:100%}
+.intip{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
 .md{flex:1;min-height:0;width:100%;border:0;border-radius:20px;background:var(--card)}
 .riwayat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}.riwayat button{text-align:left;padding:12px 16px;border-radius:18px;background:var(--card);overflow-wrap:anywhere}.riwayat small{display:block;color:var(--sub)}
 .row.dipilih{background:color-mix(in srgb,var(--blue) 18%,transparent)}.row .centang{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line);margin-right:8px;display:grid;place-items:center;color:#fff;font-size:14px}.row.dipilih .centang{background:var(--blue);border-color:var(--blue)}
@@ -944,6 +945,8 @@ function foto(i){
   }
   return fotos.get(k);
 }
+const AUDIO={mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac'};
+const amime=n=>n.includes('.')?AUDIO[n.split('.').pop().toLowerCase()]:undefined;
 // thumbnail video diambil dari satu bingkai; gambar dan video diperkecil di canvas
 const VIDEO={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mkv:'video/x-matroska'};
 const vmime=n=>n.includes('.')?VIDEO[n.split('.').pop().toLowerCase()]:undefined;
@@ -1148,6 +1151,29 @@ function pemilih(){
     else{for(const x of centang)if(x.startsWith(p+'/'))centang.delete(x);centang.add(p)}
     tampil();
   };
+  let lapis=null, url=null;  // preview di atas pemilih, centang tidak hilang
+  const tutupIntip=()=>{if(!lapis)return false;lapis.remove();lapis=null;if(url)URL.revokeObjectURL(url);url=null;return true};
+  async function intip(x,p){
+    const v=vmime(x.name), a=amime(x.name), tipe=v||a||mime(x.name);
+    if(/\.pdf$/i.test(x.name))return toast('File ini tidak bisa dipreview');
+    if(x.size>(v||a?5e7:tipe?25e6:1048576))return toast('File terlalu besar untuk preview');
+    tutupIntip();
+    const d=el('div',0,'intip'), kotak=el('div','Memuat…','foto');
+    lapis=d; d.append(bar('',el('b',x.name),ikon('x','Tutup',tutupIntip)),kotak); $('full').append(d);
+    try{
+      const blob=await lokal('file?'+alamat(p),true);
+      if(lapis!==d)return;
+      if(tipe){
+        url=URL.createObjectURL(new Blob([blob],{type:tipe}));
+        const m=el(v?'video':a?'audio':'img'); m.controls=true; m.src=url;
+        m.onerror=()=>kotak.textContent='File tidak bisa ditampilkan'; kotak.replaceChildren(m);
+      }else{
+        const t=el('textarea'); t.readOnly=true; t.wrap='off';
+        t.value=await teks(blob).catch(()=>{throw new Error('File ini tidak bisa dipreview')});
+        kotak.className='kode'; kotak.replaceChildren(t);
+      }
+    }catch(e){if(lapis===d)kotak.textContent=e.message}
+  }
   async function muat(folder){
     const no=++urut; di=folder; isi=[]; pesan='Memuat…'; tampil(); daftar.scrollTop=0;
     let hasil=[], galat='';
@@ -1168,7 +1194,7 @@ function pemilih(){
       row.innerHTML=x.dir?ICON.dir:fileIcon(x.name); tx.append(el('small',(x.dir?'Folder':size(x.size))+', diubah '+lalu(x.t))); row.append(tx); row.tabIndex=0;
       if(!x.dir)pasangThumb(row,x.name,x.size,'L/'+p+'/'+x.t+'/'+x.size,()=>lokal('file?'+alamat(p),true),25e6,50e6);
       const buka=()=>x.dir?muat(p):centang?ubah(p):kirim([p]);
-      row.onclick=buka; row.onkeydown=e=>{if(e.key=='Enter')buka()};
+      row.onclick=e=>!x.dir&&e.target.closest('svg,.thumb')?intip(x,p):buka(); row.onkeydown=e=>{if(e.key=='Enter')buka()};
       row.oncontextmenu=e=>{e.preventDefault();if(centang)return;centang=new Set([p]);navigator.vibrate?.(30);tampil()};
       if(centang){
         const ya=centang.has(p)||ikut(p), c=el('span',ya?'✓':'','centang');
@@ -1225,7 +1251,8 @@ function pemilih(){
       }),'Terupload')),timpa||rahasia.length?'bad':'go');
   }
   layar(()=>false,bar('',el('b','Upload ke '+(tujuan||repo.name))),barisJalur(jalurNav,tampil),daftar,bawah);
-  full.naik=()=>{  // tombol kembali HP: naik folder, lalu keluar mode centang
+  full.naik=()=>{  // tombol kembali HP: tutup preview, naik folder, lalu keluar mode centang
+    if(tutupIntip())return true;
     if(di){muat(di.split('/').slice(0,-1).join('/'));return true}
     if(centang){centang=null;tampil();return true}
     return false;
