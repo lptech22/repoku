@@ -61,3 +61,4 @@
   - Generate BIN sudah berhasil di HP; tampilan baru (persentase perkiraan, X kiri, Unduh kanan, tanpa unduh otomatis) menunggu uji
   - Belum diuji: pesan error, Batalkan, flash ke ESP
   - Menyusul setelah lolos: cache paket board di build.yml
+- Lisensi: MIT, pemegang hak cipta LP Tech (file LICENSE, bagian Lisensi di README.md); tanpa naik versi
