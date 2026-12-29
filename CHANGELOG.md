@@ -1,3 +1,10 @@
+## v2.5
+- Tampilan Web UI dipisah ke file web.html (tampilan dan fitur tidak berubah)
+
+## v2.4
+- Generate BIN juga ada di menu Termux
+- Cache paket board supaya generate berikutnya lebih cepat (pilih Jadikan proyek Arduino sekali lagi)
+
 ## v2.3
 - Web UI: Generate BIN dari tombol ⋯, dengan proses bertahap dan pesan error
 - Tampilan proses baru: garis persentase, ikon tahapan, tombol batal dan unduh
