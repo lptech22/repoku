@@ -41,6 +41,7 @@ termux-setup-storage
 - Clone ke `Internal/RepoKu` atau folder pilihan, bisa dihubungkan ke repo
 - Folder terhubung: **Commit** (HP ke GitHub) dan **Pull** (GitHub ke HP), selalu dengan konfirmasi
 - Di Web UI: tombol ⋯ pada repo (di daftar atau di dalam repo) untuk Clone, Commit, dan Pull
+- Repo Arduino (ESP8266): struktur proyek otomatis, atau jadikan repo lama proyek Arduino
 - Ubah repo publik ke privat dan sebaliknya
 - Jelajahi folder, lengkap dengan waktu perubahan terakhir
 - Edit file, buat folder
@@ -50,6 +51,40 @@ termux-setup-storage
 - Update langsung dari menu Termux
 
 Saat Web UI aktif, tekan **Enter** atau ketuk link untuk membukanya lagi. **Ctrl+B** memindahkan server ke background; pilih menu **Web UI** lagi untuk **Buka** atau **Hentikan**. **Ctrl+C** menghentikan server. Server background berhenti sendiri saat sesi Termux yang menjalankannya ditutup.
+
+## Repo Arduino (ESP8266)
+
+Fitur ini menyiapkan susunan proyek Arduino di GitHub. **Generate BIN belum tersedia** dan akan menyusul.
+
+**Repo baru:** pilih **Buat repo**, isi nama, pilih **Arduino**, lalu pilih board (NodeMCU, Wemos D1 mini, atau ESP8266 generik).
+
+**Repo lama:** buka menu repo (di Web UI tombol **⋯**), pilih **Jadikan proyek Arduino**. File yang sudah ada tidak ditimpa. Bagian yang hilang dibuat lagi.
+
+```
+nama-repo/
+├── nama-repo.ino          program utama
+├── engine/proyek.txt      board dan daftar library
+├── library/               library buatan sendiri atau dari ZIP
+├── bin/                   tempat hasil bin
+├── README.md
+└── .github/workflows/build.yml   resep kompilasi (tersembunyi di Web UI)
+```
+
+Isi `engine/proyek.txt`, satu library per baris (angka setelah `@` mengunci versi):
+
+```
+board=esp8266:esp8266:nodemcuv2
+library=PubSubClient@2.8
+library=ArduinoJson@7.0.4
+```
+
+Kode board: `nodemcuv2`, `d1_mini`, atau `generic`. Library bawaan ESP (misalnya `ESP8266WiFi`) tidak perlu ditulis.
+
+**Izin GitHub:** fitur ini butuh izin `workflow`. Login baru sudah menyertakannya. Jika login lama, izin diminta sekali. Dari Web UI, jalankan dulu **Jadikan proyek Arduino** lewat menu Termux.
+
+**Verifikasi:** jika muncul **Confirm access**, disarankan pilih **Send a code via email**. Cara lain juga bisa.
+
+**Keamanan:** password WiFi atau token di dalam kode ikut tertanam di bin. Jangan simpan di repo publik.
 
 ## Tombol
 

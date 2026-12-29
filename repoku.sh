@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # RepoKu v2.0 by LP Tech
-VERSI="v2.1"
+VERSI="v2.2"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 SUMBER_LOG="https://raw.githubusercontent.com/lptech22/repoku/main/CHANGELOG.md"
@@ -100,12 +100,22 @@ kepala() {
   printf '\e[38;5;212m%s\e[0m\n' "$garis"
 }
 
+matikan_salin() { gh config set clipboard disabled >/dev/null 2>&1; }  # gh baru bisa macet saat menyalin kode tanpa Termux:API
+
+panduan_verifikasi() {
+  echo
+  info "Jika muncul Confirm access:"
+  echo "Pilih Send a code via email (saran,"
+  echo "lebih mudah). Cara lain juga bisa."
+}
+
 alur_kode() {  # argumen: perintah gh auth
   local log pid kode="" i batal=0 hasil
   log=$(mktemp) || return
   kepala
   # pasang gh sebagai penyimpan login git, supaya tidak ditanya lagi
   gh auth setup-git -h github.com -f >/dev/null 2>&1
+  matikan_salin
   GH_BROWSER=true gh "$@" </dev/null >"$log" 2>&1 &
   pid=$!
   trap 'batal=1; kill $pid 2>/dev/null' INT
@@ -124,6 +134,7 @@ alur_kode() {  # argumen: perintah gh auth
     echo "1. Salin kode (tekan lama)"
     echo "2. Enter, browser terbuka"
     echo "3. Tempel kode, pilih Authorize"
+    panduan_verifikasi
     echo
     read -rp "Tekan Enter untuk melanjutkan " _
     if [ $batal = 0 ]; then
@@ -136,14 +147,14 @@ alur_kode() {  # argumen: perintah gh auth
   trap - INT
   echo
   if [ $hasil != 0 ]; then
-    if [ $batal = 1 ]; then gagal "Dibatalkan"; else gagal "Gagal"; tail -n 2 "$log"; fi
+    if [ $batal = 1 ]; then gagal "Dibatalkan"; else gagal "Gagal"; grep . "$log" | tail -n 3; fi
   fi
   rm -f "$log"
   [ $hasil = 0 ]
 }
 
 masuk() {
-  if alur_kode auth login -h github.com -p https -w && sudah_login; then
+  if alur_kode auth login -h github.com -p https -w -s workflow && sudah_login; then
     ambil_nama; ok "Login berhasil"
   fi
   jeda
@@ -478,7 +489,7 @@ menu_repo() {
     esac
     local hub; hub=$(folder_terhubung "$1")
     kepala; kotak "$1${vis:+  [${vis,,}]}" ${hub:+"Terhubung: $(tampil_jalur "$hub")"}
-    menu "" "Lihat / edit file" "Upload" "Buat folder" "Clone ke HP" ${hub:+"Commit" "Pull"} ${ubah:+"$ubah"} "Hapus repo" "← Kembali" || return
+    menu "" "Lihat / edit file" "Upload" "Buat folder" "Clone ke HP" ${hub:+"Commit" "Pull"} ${ubah:+"$ubah"} "Jadikan proyek Arduino" "Hapus repo" "← Kembali" || return
     pilih=$PILIH
     case "$pilih" in
       "Lihat / edit file") lihat_file "$1" ;;
@@ -489,10 +500,97 @@ menu_repo() {
       "Pull")        pull_lokal "$hub" ;;
       "Ubah ke public")  ubah_visibilitas "$1" public && vis=PUBLIC ;;
       "Ubah ke private") ubah_visibilitas "$1" private && vis=PRIVATE ;;
+      "Jadikan proyek Arduino") pilih_papan && jadikan_arduino "$1" "$PAPAN" ;;
       "Hapus repo")  hapus_repo "$1" && return ;;
       *) return ;;
     esac
   done
+}
+
+izin_workflow() { gh api -i user 2>/dev/null | grep -i '^x-oauth-scopes:' | grep -qw workflow; }
+
+minta_izin() {  # gh tampil langsung, supaya kode dan pesan errornya terlihat
+  kepala
+  info "Beri izin workflow (sekali saja)"
+  echo "Salin kode yang muncul, tekan Enter, tempel di browser."
+  panduan_verifikasi
+  echo
+  matikan_salin
+  env -u GH_TOKEN -u GITHUB_TOKEN BROWSER=termux-open-url gh auth refresh -h github.com -s workflow
+}
+
+pilih_papan() {  # hasil di PAPAN
+  menu "" "NodeMCU" "Wemos D1 mini" "ESP8266 generik" "✕ Batal" || return 1
+  case $PILIH in
+    NodeMCU) PAPAN=nodemcuv2 ;;
+    "Wemos D1 mini") PAPAN=d1_mini ;;
+    "ESP8266 generik") PAPAN=generic ;;
+    *) return 1 ;;
+  esac
+}
+
+jadikan_arduino() {  # repo, papan; file yang sudah ada tidak ditimpa
+  if ! izin_workflow; then
+    if [ -n "$DARI_WEB" ]; then gagal "Beri izin dulu: menu Termux, buka repo, Jadikan proyek Arduino"; return 1; fi
+    minta_izin && izin_workflow || { gagal "Izin workflow belum diberikan"; jeda; return 1; }
+  fi
+  siap_repo "$1" || return 1
+  mkdir -p "$DIR/engine" "$DIR/library" "$DIR/bin" "$DIR/.github/workflows"
+  touch "$DIR/library/.gitkeep" "$DIR/bin/.gitkeep"
+  compgen -G "$DIR/*.ino" >/dev/null ||
+    printf 'void setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n}\n' >"$DIR/$1.ino"
+  [ -f "$DIR/engine/proyek.txt" ] ||
+    printf 'board=esp8266:esp8266:%s\n# Library, satu per baris, contoh:\n# library=PubSubClient@2.8\n' "$2" >"$DIR/engine/proyek.txt"
+  if [ ! -f "$DIR/README.md" ] || [ "$(grep -c . "$DIR/README.md")" -le 1 ]; then
+    printf '# %s\n\nProyek Arduino (ESP8266).\n\n- Program: file .ino\n- Pengaturan: engine/proyek.txt\n- Library sendiri: library/\n- Hasil bin: bin/ (flash di alamat 0x0)\n' "$1" >"$DIR/README.md"
+  fi
+  [ -f "$DIR/.github/workflows/build.yml" ] || cat >"$DIR/.github/workflows/build.yml" <<'YML'
+name: Generate BIN
+on:
+  workflow_dispatch:
+    inputs:
+      versi:
+        description: Versi, contoh v1.0
+        required: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NAMA: ${{ github.event.repository.name }}
+      VERSI: ${{ inputs.versi }}
+      ESP: https://arduino.esp8266.com/stable/package_esp8266com_index.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ github.event.repository.name }}
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Pasang board
+        run: |
+          arduino-cli core update-index --additional-urls "$ESP"
+          arduino-cli core install esp8266:esp8266 --additional-urls "$ESP"
+      - name: Pasang library
+        run: |
+          sed -n 's/^library=//p' "$NAMA/engine/proyek.txt" | tr -d '\r' | while read -r lib; do
+            arduino-cli lib install "$lib"
+          done
+      - name: Kompilasi
+        run: |
+          papan=$(sed -n 's/^board=//p' "$NAMA/engine/proyek.txt" | tr -d '\r')
+          arduino-cli compile --fqbn "$papan" --libraries "$NAMA/library" --output-dir out "$NAMA"
+      - name: Simpan bin
+        run: |
+          [[ $VERSI =~ ^v[0-9]+(\.[0-9]+)*$ ]]
+          cp out/*.ino.bin "$NAMA/bin/$NAMA-$VERSI.bin"
+          cd "$NAMA"
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add bin
+          git commit -m "BIN $VERSI"
+          git push
+YML
+  kirim "Jadikan proyek Arduino"
 }
 
 buat_repo() {
@@ -510,8 +608,15 @@ buat_repo() {
     Publik) opsi=--public ;;
     *) return ;;
   esac
-  if muat "Membuat repo..." gh repo create "$nama" $opsi --add-readme >/dev/null; then ok "Repo $nama dibuat"; else gagal "Gagal membuat repo"; fi
-  jeda
+  local PAPAN=""
+  menu "" "Biasa" "Arduino" "✕ Batal" || return
+  case $PILIH in
+    Biasa) ;;
+    Arduino) pilih_papan || return ;;
+    *) return ;;
+  esac
+  if muat "Membuat repo..." gh repo create "$nama" $opsi --add-readme >/dev/null; then ok "Repo $nama dibuat"; else gagal "Gagal membuat repo"; jeda; return; fi
+  if [ -n "$PAPAN" ]; then jadikan_arduino "$nama" "$PAPAN"; else jeda; fi
 }
 
 INTERNAL="$HOME/storage/shared"
@@ -605,6 +710,7 @@ web_aksi() {  # aksi, pemilik/repo; dipanggil Web UI, memakai fungsi yang sama d
   }
   menu() { PILIH=$WEB_VERSI; [ -n "$PILIH" ] || { echo "?versi"; return 1; }; }
   case $aksi in
+    arduino) unset GH_TOKEN; DARI_WEB=1; jadikan_arduino "$repo" "$WEB_PAPAN" ;;
     status) d=$(folder_terhubung "$repo") && tampil_jalur "$d" ;;
     commit|pull)
       if d=$(folder_terhubung "$repo"); then "${aksi}_lokal" "$d"; else gagal "Folder tidak terhubung"; fi ;;
@@ -937,6 +1043,8 @@ dialog button,dialog input{display:block;width:100%;min-height:50px;padding:12px
 dialog button{color:var(--blue);font-weight:600;background:color-mix(in srgb,var(--blue) 14%,transparent)}
 dialog .go{background:var(--blue);color:#fff}dialog .bad{background:var(--red);color:#fff}dialog .batal{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
 dialog.alert{margin:auto;max-width:320px;padding:14px}
+dialog.alert{overflow:visible}dialog .duo{display:flex;gap:8px}dialog .pilihan{flex:1;min-width:0;position:relative}dialog .pilihan button{padding:12px 8px}
+dialog .opsi{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;border-radius:22px;background:var(--card);box-shadow:0 8px 30px #0005;overflow:hidden}dialog .opsi button{margin:0;border-radius:0;background:none}
 .pair{display:flex;gap:8px;margin-top:8px}.pair button{flex:1;min-height:42px;padding:8px 12px;font-size:15px;white-space:nowrap}
 #full{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
 html:has(#full:not([hidden])){overflow:hidden}
@@ -1157,6 +1265,7 @@ async function load(){
     if(repo){try{data=await api(base()+'/contents/'+enc(path)+ref())}catch(e){if(e.status!=404||path)throw e}}
     else for(let n=1;;n++){const d=await api('user/repos?affiliation=owner&sort=updated&per_page=100&page='+n);data.push(...d);if(d.length<100)break}
     if(at[0]!==repo||at[1]!==path)return;
+    if(repo){const ino=!path&&data.some(x=>x.type=='dir'&&x.name=='engine'); data=data.filter(x=>x.name!='.gitkeep'&&!(ino&&x.name=='.github'))}
     items=data.sort(susun);
     draw(0,true); animate($('count'));
     if(repo)waktu(items,at);
@@ -1621,8 +1730,10 @@ function cloneKeHp(r,hub){
 }
 async function repoActions(r,dalam){  // dalam: dibuka dari dalam repo, hanya aksi folder HP
   let hub=''; try{hub=await aksi({aksi:'status',repo:r.full_name})}catch(e){}
-  sheet(r.full_name,[['Clone ke HP',()=>cloneKeHp(r,hub)],...(hub?[['Commit',()=>commitHp(r)],['Pull',()=>pullHp(r)]]:[]),...(dalam?[]:[['Unduh ZIP',()=>unduhZip(r)],['Ganti nama',()=>renameRepo(r)],[r.private?'Ubah ke publik':'Ubah ke privat',()=>visibility(r)],['Hapus repo',()=>deleteRepo(r),'bad']])],...(hub?[el('p','Terhubung: '+hub)]:[]));
+  sheet(r.full_name,[['Clone ke HP',()=>cloneKeHp(r,hub)],['Jadikan proyek Arduino',()=>pilihPapan(papan=>jalankan('Menyiapkan proyek',{aksi:'arduino',repo:r.full_name,papan}))],...(hub?[['Commit',()=>commitHp(r)],['Pull',()=>pullHp(r)]]:[]),...(dalam?[]:[['Unduh ZIP',()=>unduhZip(r)],['Ganti nama',()=>renameRepo(r)],[r.private?'Ubah ke publik':'Ubah ke privat',()=>visibility(r)],['Hapus repo',()=>deleteRepo(r),'bad']])],...(hub?[el('p','Terhubung: '+hub)]:[]));
 }
+const PAPAN={nodemcuv2:'NodeMCU',d1_mini:'Wemos D1 mini',generic:'ESP8266 generik'};
+const pilihPapan=fn=>sheet('Pilih board',Object.entries(PAPAN).map(([k,n])=>[n,()=>fn(k)]));
 function renameRepo(r){
   const n=field(r.name,'Nama baru');
   ask('Ganti nama repo','Alamat clone dan GitHub Pages bisa berubah.','Ganti',()=>{
@@ -1847,14 +1958,38 @@ async function riwayat(i){
 }
 addEventListener('beforeunload',e=>{if(full?.kotor())e.preventDefault()});
 $('add').onclick=()=>!repo?newRepo():sheet('Tambah',[['File baru',newFile],['Upload',pemilih],['Folder baru',newFolder]]);
+function dropdown(opsi,pilih){  // tombol dengan daftar pilihan sendiri
+  const d=el('div',0,'pilihan'), daftar=el('div',0,'opsi'); let aktif=0;
+  const b=tombol(opsi[0]+' ▾',()=>{
+    const buka=daftar.hidden;
+    d.parentNode.querySelectorAll('.opsi').forEach(x=>x.hidden=true);
+    daftar.replaceChildren(...opsi.map((o,k)=>tombol((k==aktif?'✓ ':'')+o,()=>{aktif=k;b.textContent=o+' ▾';daftar.hidden=true;pilih(k)})));
+    daftar.hidden=!buka;
+  });
+  daftar.hidden=true; d.append(b,daftar); return d;
+}
+for(const jenis of ['pointerdown','mousedown','click'])addEventListener(jenis,e=>{  // di luar dropdown: hanya menutup
+  const buka=[...document.querySelectorAll('.opsi')].filter(x=>!x.hidden);
+  if(!buka.length||buka.some(x=>x.contains(e.target)))return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if(jenis=='click')buka.forEach(x=>x.hidden=true);
+},true);
 function newRepo(){
-  const n=field('','nama-repo'), v=el('button','Privat','privat');
-  let priv=true; v.onclick=()=>{priv=!priv;v.textContent=priv?'Privat':'Publik';v.className=priv?'privat':'publik'};
-  ask('Repo baru','Ketuk Privat atau Publik untuk mengganti.','Buat',()=>{
+  const n=field('','nama-repo'), duo=el('div',0,'duo');
+  let priv=true, ino=false;
+  duo.append(dropdown(['Privat','Publik'],k=>priv=!k), dropdown(['Biasa','Arduino'],k=>ino=!!k));
+  ask('Repo baru','','Buat',()=>{
     const name=n.value.trim();
     if(!/^[A-Za-z0-9._-]+$/.test(name)||name=='.'||name=='..')return toast('Pakai huruf, angka, titik, - atau _',false);
-    run('Membuat repo',()=>api('user/repos','POST',{name,private:priv,auto_init:true}),'Repo dibuat');
-  },'go',n,v);
+    const buat=()=>api('user/repos','POST',{name,private:priv,auto_init:true});
+    if(!ino)return run('Membuat repo',buat,'Repo dibuat');
+    pilihPapan(async papan=>{
+      if(busy)return toast('Tunggu proses sebelumnya');
+      busy=true; toast('Membuat repo Arduino…');
+      try{const r=await buat(); toast((await aksi({aksi:'arduino',repo:r.full_name,papan})).split('\n').pop())}catch(e){toast(e.message,false)}
+      busy=false; load();
+    });
+  },'go',n,duo);
 }
 function newFolder(){
   const n=field('','Nama folder'), to=target(), dir=path;
@@ -1978,11 +2113,12 @@ kunci_aksi = threading.Lock()  # satu aksi git pada satu waktu
 
 def jalankan_aksi(d):
     aksi, repo = d.get("aksi"), str(d.get("repo", ""))
-    if aksi not in ("status", "commit", "pull", "clone") or not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", repo) or repo.split("/")[1] in (".", ".."):
+    if aksi not in ("status", "commit", "pull", "clone", "arduino") or not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", repo) or repo.split("/")[1] in (".", ".."):
         raise ValueError("Permintaan tidak valid")
     versi = d.get("versi")
     env = dict(os.environ, WEB_YAKIN="1" if d.get("yakin") else "", WEB_HUBUNG="1" if d.get("hubung") else "",
                WEB_CATATAN=str(d.get("catatan", "")), WEB_INDUK=str(d.get("induk", "")),
+               WEB_PAPAN=d.get("papan") if d.get("papan") in ("nodemcuv2", "d1_mini", "generic") else "nodemcuv2",
                WEB_VERSI=versi if versi in ("Versi HP", "Versi GitHub") else "")
     with kunci_aksi:
         r = subprocess.run(["bash", SKRIP, "--aksi", aksi, repo], env=env, stdin=subprocess.DEVNULL,

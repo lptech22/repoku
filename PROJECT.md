@@ -3,7 +3,7 @@
 - Tujuan: kelola repo GitHub dari Termux
 - Repo: lptech22/repoku (branch main, publik)
 - Stack: Bash, git, gh, gum, nano, curl
-- File: repoku.sh (versi v2.1)
+- File: repoku.sh (versi v2.2)
 
 ## Keputusan
 - Installer memasang semua paket, termasuk Python, satu per satu dengan spinner; akhir installer hanya "Ketik: repoku"
@@ -56,3 +56,5 @@
 - teruji: v2.0 (tombol centang, username berjalan, jalur digeser)
 - teruji: v2.1 (Ctrl+B Web UI di background, berhenti jika sesi Termux ditutup)
 - menyusul: undo/redo
+- v2.2 (repo Arduino: engine/proyek.txt, library/, bin/, build.yml tersembunyi di Web UI): teruji
+- rencana v2.3: Generate BIN (versi ditanya, kosong naik otomatis; layar penuh bertahap, hanya bisa Batalkan; error file/baris)

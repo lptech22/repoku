@@ -1,3 +1,8 @@
+## v2.2
+- Buat repo: pilihan Biasa atau Arduino (ESP8266), dengan pilihan board
+- Menu "Jadikan proyek Arduino" untuk repo lama
+- Butuh izin workflow GitHub (diminta sekali)
+
 ## v2.1
 - Web UI bisa jalan di background (Ctrl+B), dibuka atau dihentikan dari menu Web UI
 - Server background berhenti sendiri saat sesi Termux ditutup
