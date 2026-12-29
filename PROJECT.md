@@ -3,7 +3,7 @@
 - Tujuan: kelola repo GitHub dari Termux
 - Repo: lptech22/repoku (branch main, publik)
 - Stack: Bash, git, gh, gum, nano, curl
-- File: repoku.sh (versi v2.3)
+- File: repoku.sh (versi v2.5), web.html (tampilan Web UI, versinya harus sama)
 
 ## Keputusan
 - Installer memasang semua paket, termasuk Python, satu per satu dengan spinner; akhir installer hanya "Ketik: repoku"
@@ -58,5 +58,9 @@
 - menyusul: undo/redo
 - v2.2 (repo Arduino: engine/proyek.txt, library/, bin/, build.yml tersembunyi di Web UI): teruji
 - v2.3 (Generate BIN di Web UI, tampilan baru): teruji, sudah diupload ke GitHub
-- menyusul setelah v2.3: cache paket board di build.yml (belum disetujui)
+- v2.4 (Generate BIN di menu Termux, cache paket board): teruji
+- aturan: fitur/menu Termux dan Web UI harus sinkron/sama
+- menyusul: audit kesamaan menu Termux dan Web UI, undo/redo, ESP32
 - Lisensi: MIT, pemegang hak cipta LP Tech (file LICENSE, bagian Lisensi di README.md); tanpa naik versi
+- v2.5 (web.html dipisah; dipasang ke $PREFIX/share/repoku): menunggu uji. Upload web.html bersama repoku.sh, CHANGELOG.md terakhir
+- v2.6 (disetujui lewat preview, belum dikerjakan): Termux isi di atas + menu bernomor di bawah, nomor biru urut ke bawah, merah untuk Hapus/Uninstall, 3 kolom jika lebar cukup, selain itu 2
