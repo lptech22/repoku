@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # RepoKu by LP Tech
-VERSI="v2.7"
+VERSI="v2.8"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 SUMBER_LOG="https://raw.githubusercontent.com/lptech22/repoku/main/CHANGELOG.md"
@@ -535,13 +535,13 @@ _mendatar() {  # judul, kursor awal, pilihan...; hasil di POS
     printf '\e[2K\e[38;5;39m│\e[0m %*s\e[1;38;5;220m%s\e[0m%*s \e[38;5;39m│\e[0m\n' "$kiri" "" "$judul" $((dalam - ${#judul} - kiri)) ""
     for ((r = 0; r < baris; r++)); do
       kiri=$(((dalam - lebar_baris[r]) / 2)); ((kiri < 0)) && kiri=0
-      printf '\e[38;5;39m│\e[0m %*s' "$kiri" ""
+      printf '\e[2K\e[38;5;39m│\e[0m %*s' "$kiri" ""
       for ((i = 0; i < n; i++)); do
         ((di[i] == r)) || continue
         if ((i == POS)); then printf '\e[38;5;16;48;5;39m %s \e[0m' "${o[i]}"; else printf ' %s ' "${o[i]}"; fi
       done
       w=$((dalam - lebar_baris[r] - kiri)); ((w < 0)) && w=0
-      printf '\e[2K%*s \e[38;5;39m│\e[0m\n' "$w" ""
+      printf '%*s \e[38;5;39m│\e[0m\n' "$w" ""
     done
     printf '\e[2K\e[38;5;39m╰%s╯\e[0m\n' "$garis"
     printf '\e[2K\e[38;5;245m←→ pilih  Enter jalankan  Esc batal\e[0m\n'

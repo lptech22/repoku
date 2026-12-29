@@ -2,6 +2,22 @@
 
 Kelola repo GitHub langsung dari Termux, lewat menu. by LP Tech
 
+## Tampilan
+
+Gambar memakai data contoh.
+
+**Termux**
+
+| Daftar repo | Isi repo | Aksi file |
+|---|---|---|
+| ![Daftar repo](img/termux-utama.png) | ![Isi repo](img/termux-repo.png) | ![Aksi file](img/termux-aksi.png) |
+
+**Web UI**
+
+| Daftar repo | Isi repo | Mode gelap |
+|---|---|---|
+| ![Daftar repo](img/web-daftar.png) | ![Isi repo](img/web-repo.png) | ![Mode gelap](img/web-gelap.png) |
+
 ## Instalasi
 
 Salin satu baris ini ke Termux:
