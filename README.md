@@ -59,7 +59,7 @@ termux-setup-storage
 
 ## Update
 
-Pilih menu **Update**. Jika gagal, ulangi perintah instalasi.
+Saat RepoKu dibuka dan ada versi baru, muncul daftar perubahan dengan pilihan **Update** atau **Nanti**. Bisa juga lewat menu **Update**. Jika gagal, ulangi perintah instalasi.
 
 ## Uninstall
 

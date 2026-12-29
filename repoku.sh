@@ -3,6 +3,7 @@
 VERSI="v1.51"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
+SUMBER_LOG="https://raw.githubusercontent.com/lptech22/repoku/main/CHANGELOG.md"
 
 pasang() {
   [ -n "$PREFIX" ] || { echo "Jalankan di Termux."; exit 1; }
@@ -25,23 +26,9 @@ pasang() {
   rm -f "$log"
   cp "$0" "$PREFIX/bin/repoku" && chmod +x "$PREFIX/bin/repoku" || exit 1
   printf '#!%s\nexec "%s" --web\n' "$PREFIX/bin/bash" "$PREFIX/bin/repoku" >"$PREFIX/bin/rkweb" && chmod +x "$PREFIX/bin/rkweb" || exit 1
-  echo "$hijau perintah repoku dan rkweb"
-  printf '\n\e[1;38;5;46mSelesai\e[0m\n'
-  judul_bantuan "Cara pakai"
-  baris_bantuan "repoku" "buka menu"
-  baris_bantuan "repoku nama-repo" "buka satu repo"
-  baris_bantuan "rkweb" "buka Web UI"
-  baris_bantuan "termux-setup-storage" "izin memori HP (sekali)"
-  judul_bantuan "Tombol"
-  baris_bantuan "Panah, Enter" "pilih dan buka"
-  baris_bantuan "Esc" "kembali / batal"
-  baris_bantuan "HOME" "halaman awal"
-  baris_bantuan "Hapus (Del)" "hapus di isi repo"
-  echo
+  echo "$hijau perintah repoku"
+  printf '\n\e[1;38;5;46mSelesai\e[0m\nKetik: \e[1;38;5;51mrepoku\e[0m\n'
 }
-
-judul_bantuan() { printf '\n\e[1;38;5;212m%s\e[0m\n' "$1"; }
-baris_bantuan() { printf '  \e[1;38;5;51m%-22s\e[0m%s\n' "$1" "$2"; }
 
 sudah_login() { gh auth token -h github.com >/dev/null 2>&1; }
 ambil_nama()  { NAMA=""; if sudah_login; then NAMA=$(muat "Memeriksa akun..." gh api user -q .login 2>/dev/null) || NAMA=""; fi; }
@@ -595,12 +582,29 @@ perbarui() {
   if [ "$(printf '%s\n%s\n' "$VERSI" "$baru" | sort -V | tail -n1)" = "$VERSI" ]; then
     info "Sudah terbaru ($VERSI)"; rm -f "$file"; jeda; return
   fi
-  gum confirm "Update $VERSI ke $baru?" --affirmative "Ya" --negative "Tidak" || { rm -f "$file"; return; }
+  [ "$1" = langsung ] || gum confirm "Update $VERSI ke $baru?" --affirmative "Ya" --negative "Tidak" || { rm -f "$file"; return; }
   if bash "$file"; then
     rm -f "$file"; ok "Berhasil update ke $baru"; jeda
     exec "$PREFIX/bin/repoku"
   fi
   rm -f "$file"; gagal "Update gagal"; jeda
+}
+
+cek_update() {  # sekali saja per pembukaan, tidak diulang oleh tombol HOME
+  [ -z "$REPOKU_DICEK" ] || return
+  export REPOKU_DICEK=1
+  local isi baru PILIH
+  isi=$(muat "Memeriksa update..." curl -fsSL --max-time 3 "$SUMBER_LOG" 2>/dev/null) || return
+  isi=${isi//$'\r'/}
+  baru=$(sed -n 's/^## \(v[0-9.]*\).*/\1/p' <<<"$isi" | head -n1)
+  [ -n "$baru" ] && [ "$(printf '%s\n%s\n' "$VERSI" "$baru" | sort -V | tail -n1)" != "$VERSI" ] || return
+  kepala
+  info "Update tersedia: $VERSI ke $baru"
+  echo
+  awk -v v="## $VERSI" '$0 == v { exit } { sub(/^## /, ""); print }' <<<"$isi" | head -n 20
+  echo
+  menu "" "Update" "Nanti" || return
+  [ "$PILIH" != Update ] || perbarui langsung
 }
 
 copot() {
@@ -634,7 +638,7 @@ web_ui() {
   fi
   token=$(gh auth token -h github.com 2>/dev/null) || { gagal "Login dulu"; jeda; return; }
   trap : INT  # Ctrl+C menghentikan server saja
-  GH_TOKEN=$token WEB_KEY=$kunci python3 - <<'REPOKU_PY'
+  GH_TOKEN=$token WEB_KEY=$kunci RK_VERSI=$VERSI python3 - <<'REPOKU_PY'
 import os, re, json, secrets, urllib.request, urllib.error, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
@@ -756,7 +760,8 @@ html[data-theme=dark] #theme .moon{opacity:1;transform:none}
 #akun img{width:38px;height:38px;flex:none;border-radius:50%}
 #akun div{min-width:0}
 #akun b,#akun small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#akun b{font-size:16px}#akun small{color:var(--sub);font-size:13px}
+#akun b{font-size:16px}#akun small{display:flex;color:var(--sub);font-size:13px}
+#akun small span{min-width:0;overflow:hidden;text-overflow:ellipsis}#akun small i{flex:none;font-style:normal;white-space:pre}
 html:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
 dialog,textarea{overscroll-behavior:contain}dialog::backdrop{touch-action:none}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
@@ -1574,7 +1579,8 @@ $('theme').onclick=()=>{
 };
 api('user').then(u=>{
   const img=el('img'), tx=el('div'); img.src=u.avatar_url; img.alt='';
-  tx.append(el('b',u.name||u.login),el('small','@'+u.login));
+  const sm=el('small'); sm.append(el('span','@'+u.login),el('i',' · __VERSI__'));
+  tx.append(el('b',u.name||u.login),sm);
   $('akun').replaceChildren(img,tx);
 }).catch(()=>{});
 repo=history.state?.repo||null; path=history.state?.path||'';
@@ -1662,7 +1668,7 @@ class H(BaseHTTPRequestHandler):
         if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
             return self.reply(403, b"{}")
         if self.path == "/" and self.command == "GET":
-            return self.reply(200, HTML.encode(), "text/html; charset=utf-8")
+            return self.reply(200, HTML.replace("__VERSI__", os.environ["RK_VERSI"]).encode(), "text/html; charset=utf-8")
         key_ok = secrets.compare_digest(self.headers.get("X-Key", "").encode(), KEY.encode())
         if self.path.startswith("/local/"):
             if self.command != "GET" or not key_ok:
@@ -1715,6 +1721,7 @@ utama() {
   done
   ambil_nama
   [ "$1" != --web ] || { web_ui; exit; }
+  cek_update
   [ -z "$1" ] || buka_langsung "$1"
   while true; do
     kepala

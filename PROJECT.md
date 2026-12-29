@@ -6,8 +6,11 @@
 - File: repoku.sh (versi v1.51)
 
 ## Keputusan
-- Installer memasang semua paket, termasuk Python, satu per satu dengan spinner
-- Berikutnya (Tahap 2): notifikasi update saat repoku dibuka, changelog dari CHANGELOG.md, pilihan Update / Nanti
+- Installer memasang semua paket, termasuk Python, satu per satu dengan spinner; akhir installer hanya "Ketik: repoku"
+- Web UI: versi di bawah nama akun; username panjang dipotong, versi tetap utuh
+- Setelah Tahap 2 (v1.52): ukuran dan waktu ubah di halaman upload dan pindah; preview lewat ketuk ikon di upload
+- Notifikasi update saat repoku dibuka (bukan rkweb), changelog dari CHANGELOG.md, pilihan Update / Nanti
+- Rilis: tambah entri teratas di CHANGELOG.md; upload repoku.sh dulu, baru CHANGELOG.md
 - Update diambil dari raw GitHub; naikkan VERSI tiap rilis
 - Kembali memakai Esc, halaman awal memakai tombol HOME
 - Menu pilihan buatan sendiri (bukan gum choose)
@@ -33,4 +36,5 @@
 ## Status
 - teruji: loading, isi repo (folder, waktu, warna kursor), instalasi via curl, update dari GitHub, uninstall
 - teruji: upload banyak file, tombol hapus, v1.45, v1.47, v1.48, v1.49, v1.50
-- v1.51 Tahap 1 (tampilan installer): menunggu uji di Termux
+- teruji: v1.51 Tahap 1 (tampilan installer) dan versi di Web UI
+- v1.51 Tahap 2 (notifikasi update): menunggu uji di Termux
