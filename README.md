@@ -38,6 +38,9 @@ termux-setup-storage
 
 - Login GitHub dengan kode perangkat
 - Daftar (privat dulu, lalu publik), buat, clone, dan hapus repo
+- Clone ke `Internal/RepoKu` atau folder pilihan, bisa dihubungkan ke repo
+- Folder terhubung: **Commit** (HP ke GitHub) dan **Pull** (GitHub ke HP), selalu dengan konfirmasi
+- Di Web UI: tombol ⋯ pada repo (di daftar atau di dalam repo) untuk Clone, Commit, dan Pull
 - Ubah repo publik ke privat dan sebaliknya
 - Jelajahi folder, lengkap dengan waktu perubahan terakhir
 - Edit file, buat folder
@@ -46,7 +49,7 @@ termux-setup-storage
 - Web UI bergaya Files iOS 26 (menu **Web UI**, butuh Python): jelajahi, preview file dengan tombol salin, editor layar penuh dengan nomor baris mode desktop yang bisa zoom, warna sintaks, baris tombol simbol, pratinjau dan penampil gambar, satu tombol upload dengan pemilih file Internal (banyak file dan folder sekaligus, ketuk ikon untuk preview), unduh, hapus, ganti nama repo, ubah publik/privat, buat repo, waktu perubahan, jalur folder, file baru, ganti nama, pindah, tekan lama untuk pilih beberapa, unduh folder sebagai ZIP, riwayat dan pulihkan versi, unduh ZIP, preview Markdown, urutkan daftar (A–Z, Z–A, terbaru, terlama), mode terang/gelap, info akun di header, ikon berbeda tiap format file, thumbnail gambar dan video
 - Update langsung dari menu Termux
 
-Saat Web UI aktif, tekan **Enter** atau ketuk link untuk membukanya lagi. **Ctrl+C** menghentikan server.
+Saat Web UI aktif, tekan **Enter** atau ketuk link untuk membukanya lagi. **Ctrl+B** memindahkan server ke background; pilih menu **Web UI** lagi untuk **Buka** atau **Hentikan**. **Ctrl+C** menghentikan server. Server background berhenti sendiri saat sesi Termux yang menjalankannya ditutup.
 
 ## Tombol
 

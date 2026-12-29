@@ -3,7 +3,7 @@
 - Tujuan: kelola repo GitHub dari Termux
 - Repo: lptech22/repoku (branch main, publik)
 - Stack: Bash, git, gh, gum, nano, curl
-- File: repoku.sh (versi v1.53)
+- File: repoku.sh (versi v2.1)
 
 ## Keputusan
 - Installer memasang semua paket, termasuk Python, satu per satu dengan spinner; akhir installer hanya "Ketik: repoku"
@@ -12,6 +12,11 @@
 - Notifikasi update saat repoku dibuka (bukan rkweb), changelog dari CHANGELOG.md, pilihan Update / Nanti
 - Rilis: tambah entri teratas di CHANGELOG.md; upload repoku.sh dulu, baru CHANGELOG.md
 - Installer menyalakan ketuk link di termux.properties, kecuali kuncinya sudah ada
+- Folder terhubung: bawaan Internal/RepoKu/nama-repo, dicatat di ~/.config/repoku/terhubung, satu folder per repo, selalu mulai dari isi repo
+- Commit: catatan kosong diisi tanggal dan waktu; Commit dan Pull selalu pakai konfirmasi
+- git memakai login gh lewat variabel GIT_CONFIG_* di repoku.sh; tidak pernah meminta username
+- Web UI memanggil repoku --aksi (lewat POST /aksi), jadi Clone, Commit, Pull memakai fungsi yang sama dengan menu
+- Setiap perubahan menaikkan versi
 - Update diambil dari raw GitHub; naikkan VERSI tiap rilis
 - Kembali memakai Esc, halaman awal memakai tombol HOME
 - Menu pilihan buatan sendiri (bukan gum choose)
@@ -42,3 +47,12 @@
 - teruji: v1.52 Tahap 3 (ukuran dan waktu di upload dan pindah)
 - teruji: v1.52 Tahap 4 (preview di upload)
 - teruji: v1.53 (Enter buka lagi, ketuk link, warna)
+- teruji: v1.54 Tahap 1 (clone dan hubungkan)
+- teruji: v1.54 Tahap 2 (Commit dan Pull di menu Termux)
+- v1.54 Tahap 3 (Clone, Commit, Pull di Web UI): berfungsi, ada revisi
+- teruji: v1.54 revisi 1 (daftar bernomor +/−, warna toast)
+- teruji: v1.54 revisi 2 (tombol ⋯ Clone/Commit/Pull di dalam repo)
+- teruji: v1.54 revisi 3 (pilih folder sama seperti halaman upload, file redup)
+- teruji: v2.0 (tombol centang, username berjalan, jalur digeser)
+- teruji: v2.1 (Ctrl+B Web UI di background, berhenti jika sesi Termux ditutup)
+- menyusul: undo/redo

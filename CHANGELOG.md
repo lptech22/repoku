@@ -1,3 +1,19 @@
+## v2.1
+- Web UI bisa jalan di background (Ctrl+B), dibuka atau dihentikan dari menu Web UI
+- Server background berhenti sendiri saat sesi Termux ditutup
+- Tombol centang hijau dibuat transparan
+
+## v2.0
+- Clone bisa memilih lokasi dan menghubungkan folder ke repo
+- Commit dan Pull untuk folder terhubung
+- Clone, Commit, dan Pull juga tersedia di Web UI
+- Daftar perubahan bernomor dengan jumlah baris +/−
+- Pesan Web UI hijau jika berhasil, merah jika gagal
+- Clone, Commit, dan Pull bisa dari dalam repo
+- Pilih folder clone di Web UI tampil seperti halaman upload
+- Username panjang berjalan, jalur panjang bisa digeser
+- Tombol pakai folder jadi centang hijau
+
 ## v1.53
 - Web UI: tekan Enter untuk membuka lagi, link bisa diketuk
 - Tampilan link dan tombol Web UI berwarna
