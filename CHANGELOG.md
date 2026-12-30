@@ -1,3 +1,6 @@
+## v2.9
+- Kelola file dan konfirmasi hapus muncul di tempat menu, daftar file tetap terlihat
+
 ## v2.8
 - Perbaikan: pilihan Edit/Hapus dan Ya/Tidak tidak tampil
 - README dilengkapi gambar tampilan
