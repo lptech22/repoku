@@ -1,3 +1,6 @@
+## v3.5
+- Perbaikan: gum tidak terpasang saat instalasi, sehingga kode login tidak tampil
+
 ## v3.4
 - Web UI: ubah publik/privat juga dari menu ⋯ di dalam repo
 
