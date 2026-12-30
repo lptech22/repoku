@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # RepoKu by LP Tech
-VERSI="v2.9"
+VERSI="v3.4"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 SUMBER_LOG="https://raw.githubusercontent.com/lptech22/repoku/main/CHANGELOG.md"
@@ -524,14 +524,14 @@ _pilih_isi() {  # judul; pakai LABEL dan TAMPIL; hasil: nomor di POS
         "[A"|OA) tombol=k ;;
         "[B"|OB) tombol=j ;;
         "[C"|OC) tombol=l ;;
-        "[D"|OD) tombol=h ;;
+        "[D"|OD) tombol=$'\x02' ;;                        # panah kiri
         "[3~") tombol=$'\x7f' ;;                        # Delete
       esac
     fi
     if ((${#panel[@]})); then  # kotak aksi aktif: daftar diam
       case "$tombol" in
         "") PANEL_POS=$tanda; return 0 ;;
-        h) tanda=$(((tanda + ${#panel[@]} - 2) % (${#panel[@]} - 1))) ;;
+        h|$'\x02') tanda=$(((tanda + ${#panel[@]} - 2) % (${#panel[@]} - 1))) ;;
         l) tanda=$(((tanda + 1) % (${#panel[@]} - 1))) ;;
       esac
       continue
@@ -543,7 +543,7 @@ _pilih_isi() {  # judul; pakai LABEL dan TAMPIL; hasil: nomor di POS
       "") ((kaki)) && echo; return 0 ;;                   # Enter
       k) POS=$(((POS - 1 + n) % n)) ;;
       j) POS=$(((POS + 1) % n)) ;;
-      h) if [ -z "$tanpa_kiri" ]; then  # kiri = kembali
+      h|$'\x02') if [ -z "$tanpa_kiri" ]; then  # kiri = kembali
            KIRI=1; ((kaki)) && echo; [ -n "$panah" ]; return
          fi ;;
       l) ((kaki)) && echo; [ -z "$mode$panah" ] || BUKA=1; return 0 ;;   # kanan = Enter       # panah kanan
@@ -677,7 +677,7 @@ menu_repo() {  # nama repo: isi repo di atas, menu bernomor di bawah
     case $vis in PUBLIC) KISI+=("6|Privat") ;; PRIVATE) KISI+=("6|Publik") ;; esac
     KISI+=("7|Hapus repo|merah")
     [ -z "$hub" ] || KISI+=("8|Commit" "9|Pull")
-    KISI+=("0|Kembali")
+    KISI+=("h|Hosting" "0|Kembali")
     judul=""; [ -z "$di" ] || judul="/$di"
     HAPUS="" BUKA="" AWAL=$posisi
     PANEL=() PANEL_AWAL=0
@@ -735,6 +735,7 @@ menu_repo() {  # nama repo: isi repo di atas, menu bernomor di bawah
       7) hapus_repo "$1" && return ;;
       8) commit_lokal "$hub"; segar=1 ;;
       9) pull_lokal "$hub" ;;
+      h) hosting_menu "$1"; vis=$(gh repo view "$NAMA/$1" --json visibility -q .visibility 2>/dev/null) ;;
       0) [ -n "$di" ] || return; naik; posisi=0 ;;
     esac
   done
@@ -1203,6 +1204,109 @@ generate_bin() {  # repo; alurnya sama dengan Web UI
       ok "Tersimpan: Download/$nama ($(($(wc -c <"$tujuan") / 1024)) KB)"; jeda; return 0
     fi
     rm -f "$tujuan.tmp"; gagal "Gagal mengunduh (cek internet dan izin penyimpanan)"
+  done
+}
+
+_syarat() {  # ok (1 atau kosong), judul, keterangan
+  if [ -n "$1" ]; then ok "$2"; else gagal "$2"; fi
+  printf '  %s\n' "$3"
+}
+
+hosting_menu() {  # repo; alurnya sama dengan Web UI
+  local R="repos/$NAMA/$1" out url status info privat cabang paket index="" siap=1 pilihan
+  kepala; echo "Memeriksa hosting..."
+  if out=$(gh api "$R/pages" -q '[.html_url, .status // "-"] | @tsv' 2>&1); then
+    IFS=$'\t' read -r url status <<<"$out"
+    if [ "$status" = built ] || gh api "$R/pages/builds?per_page=30" -q '.[].status' 2>/dev/null | grep -qx built; then
+      hosting_online "$1" "$url"
+    else hosting_proses "$1" "$url"; fi
+    return
+  fi
+  [[ $out == *"Not Found"* ]] || { gagal "Gagal memeriksa (cek internet)"; jeda; return 1; }
+  info=$(gh api "$R" -q '[.private, .default_branch] | @tsv' 2>/dev/null) || { gagal "Gagal memuat repo"; jeda; return 1; }
+  IFS=$'\t' read -r privat cabang <<<"$info"
+  if out=$(gh api "$R/contents/index.html" 2>&1); then index=1
+  elif [[ $out != *"Not Found"* ]]; then gagal "Gagal memeriksa index.html"; jeda; return 1; fi
+  paket=$(gh api user -q '.plan.name // ""' 2>/dev/null)
+  kepala; kotak "Hosting: $1" "GitHub Pages"
+  if [ "$privat" != true ]; then _syarat 1 "Repo publik" "Siap di-hosting"
+  elif [ "$paket" != free ]; then _syarat 1 "Repo privat" "Situsnya tetap terbuka untuk umum"
+  else siap=""; _syarat "" "Repo masih privat" "Ubah ke publik atau pakai GitHub Pro"; fi
+  if [ -n "$index" ]; then _syarat 1 "index.html ditemukan" "Branch $cabang, folder /"
+  else _syarat "" "index.html belum ada" "Tambahkan di folder utama repo"; fi
+  if [ -z "$siap" ]; then
+    info "Jika publik, isi dan riwayat repo terlihat siapa saja."
+    menu "" "Ubah ke publik" "Tutup" || return 0
+    [ "$PILIH" != "Ubah ke publik" ] || { ubah_visibilitas "$1" public && hosting_menu "$1"; }
+    return 0
+  fi
+  [ -n "$index" ] || { jeda; return 0; }
+  menu "" "Aktifkan" "Batal" || return 0
+  [ "$PILIH" = Aktifkan ] || return 0
+  if ! out=$(gh api -X POST "$R/pages" -f "source[branch]=$cabang" -f 'source[path]=/' -q .html_url 2>&1); then
+    case $out in *"plan does not support"*) gagal "Repo masih privat"; echo "  Ubah ke publik atau pakai GitHub Pro" ;; *) gagal "Gagal mengaktifkan: $out" ;; esac
+    jeda; return 1
+  fi
+  hosting_proses "$1" "$out"
+}
+
+hosting_proses() {  # repo, url
+  local R="repos/$NAMA/$1" detik=0 persen=35 tombol out status pesan i isi s salah=0
+  local TAHAP=('Cek syarat' 'Aktifkan Pages' 'Membangun situs' 'Online')
+  _gambar_host() {
+    isi=""
+    for ((i = 0; i < 20; i++)); do ((i < persen / 5)) && isi+="█" || isi+="░"; done
+    printf '\e[K%s %d%%\n' "$isi" "$persen"
+    for i in "${!TAHAP[@]}"; do
+      if ((i < 2)); then s=$'\e[32m✓\e[0m'
+      elif ((i == 2)); then s=${PUTARAN[detik % 10]}
+      else s="○"; fi
+      printf '\e[K %s %s\n' "$s" "${TAHAP[i]}"
+    done
+    printf '\e[K t = tutup   x = batal\n'
+  }
+  kepala; echo "Mengaktifkan hosting: $1"; _gambar_host
+  while ((detik < 300)); do
+    tombol=""; read -rsn1 -t 1 tombol </dev/tty; detik=$((detik + 1))
+    case $tombol in
+      [tT]) return 0 ;;
+      [xX]) if gh api -X DELETE "$R/pages" >/dev/null 2>&1; then info "Hosting dibatalkan"; else gagal "Gagal membatalkan"; fi
+            jeda; return 0 ;;
+    esac
+    if ((detik % 3 == 0)); then
+      ((persen < 92)) && persen=$((persen + (92 - persen) / 12 + 1))
+      if out=$(gh api "$R/pages/builds/latest" -q '[.status, .error.message // ""] | @tsv' 2>&1); then
+        salah=0; IFS=$'\t' read -r status pesan <<<"$out"
+        case $status in
+          built) hosting_online "$1" "$2"; return ;;
+          errored) gagal "${pesan:-Gagal membangun situs}"; jeda; return 1 ;;
+        esac
+      elif [[ $out != *"Not Found"* ]]; then
+        salah=$((salah + 1)); ((salah > 5)) && { gagal "Koneksi terputus"; jeda; return 1; }
+      fi
+    fi
+    printf '\e[6A'; _gambar_host
+  done
+  info "Masih diproses GitHub. Buka menu Hosting lagi nanti."; jeda
+}
+
+hosting_online() {  # repo, url
+  local pilihan
+  while true; do
+    kepala; kotak "Situs online: $1"
+    printf '%s\n' "$2"; echo "Ter-update otomatis setelah Commit atau upload."
+    pilihan=("Buka")
+    ! command -v termux-clipboard-set >/dev/null || pilihan+=("Salin link")
+    menu "" "${pilihan[@]}" "Matikan" "Tutup" || return 0
+    case $PILIH in
+      Buka) termux-open-url "$2" ;;
+      "Salin link") if timeout 5 termux-clipboard-set "$2"; then ok "Tersalin"; else gagal "Gagal menyalin"; fi; jeda ;;
+      Matikan)
+        gum confirm "Matikan hosting $1?" --affirmative "Ya" --negative "Tidak" || continue
+        if gh api -X DELETE "repos/$NAMA/$1/pages" >/dev/null 2>&1; then ok "Hosting dimatikan"; else gagal "Gagal mematikan"; fi
+        jeda; return 0 ;;
+      *) return 0 ;;
+    esac
   done
 }
 
