@@ -1,3 +1,19 @@
+## v3.4
+- Web UI: ubah publik/privat juga dari menu ⋯ di dalam repo
+
+## v3.3
+- Web UI: di dalam repo, header menampilkan nama repo dan gembok jika privat
+
+## v3.2
+- Pesan syarat index.html dipersingkat jadi satu baris
+
+## v3.1
+- Menu Hosting di Termux memakai tombol h
+
+## v3.0
+- Hosting situs lewat GitHub Pages (Web UI: tombol ⋯, Termux: tombol s di dalam repo)
+- Cek syarat sebelum aktif, proses bertahap, buka dan matikan situs
+
 ## v2.9
 - Kelola file dan konfirmasi hapus muncul di tempat menu, daftar file tetap terlihat
 
