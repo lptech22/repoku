@@ -3,7 +3,7 @@
 - Tujuan: kelola repo GitHub dari Termux
 - Repo: lptech22/repoku (branch main, publik)
 - Stack: Bash, git, gh, gum, nano, curl
-- File: repoku.sh (versi v3.4), web.html (tampilan Web UI, versinya harus sama)
+- File: repoku.sh (versi v3.5), web.html (tampilan Web UI, versinya harus sama)
 
 ## Keputusan
 - Installer memasang semua paket, termasuk Python, satu per satu dengan spinner; akhir installer hanya "Ketik: repoku"

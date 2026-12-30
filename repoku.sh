@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # RepoKu by LP Tech
-VERSI="v3.4"
+VERSI="v3.5"
 URL="https://github.com/login/device"
 SUMBER_UPDATE="https://raw.githubusercontent.com/lptech22/repoku/main/repoku.sh"
 SUMBER_LOG="https://raw.githubusercontent.com/lptech22/repoku/main/CHANGELOG.md"
@@ -26,7 +26,7 @@ pasang() {
   printf '\e[1;38;5;39mMemasang RepoKu %s\e[0m\n\n' "$VERSI"
   for p in git gh gum nano curl python; do
     c=$p; [ "$p" != python ] || c=python3
-    if ! command -v "$c" >/dev/null; then
+    if ! type -P "$c" >/dev/null; then  # type -P: fungsi gum() tidak dihitung
       if ! DEBIAN_FRONTEND=noninteractive muat "Memasang $p..." pkg install -y -o Dpkg::Options::=--force-confold "$p" </dev/null >"$log" 2>&1; then
         printf '\e[38;5;203m✗ Gagal memasang %s\e[0m\n\n' "$p"
         tail -n 5 "$log"; rm -f "$log"
@@ -1692,7 +1692,7 @@ utama() {
   local c
   trap 'pulihkan_tty; keluar_alt' EXIT
   for c in git gh gum curl; do
-    command -v "$c" >/dev/null || { echo "Jalankan: pkg install $c"; exit 1; }
+    type -P "$c" >/dev/null || { echo "Jalankan: pkg install $c"; exit 1; }
   done
   ambil_nama
   [ "$1" != --web ] || { web_ui; [ -n "$KE_MENU" ] || exit; set --; }
