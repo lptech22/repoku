@@ -3,7 +3,7 @@
 - Tujuan: kelola repo GitHub dari Termux
 - Repo: lptech22/repoku (branch main, publik)
 - Stack: Bash, git, gh, gum, nano, curl
-- File: repoku.sh (versi v2.9), web.html (tampilan Web UI, versinya harus sama)
+- File: repoku.sh (versi v3.4), web.html (tampilan Web UI, versinya harus sama)
 
 ## Keputusan
 - Installer memasang semua paket, termasuk Python, satu per satu dengan spinner; akhir installer hanya "Ketik: repoku"
@@ -67,3 +67,5 @@
 - v2.7 (teruji di HP, termasuk v2.6): gaya mengacu go.sh; bingkai/kursor biru, gembok untuk repo privat, menu aksi dan konfirmasi mendatar; menu statis di dasar layar, tidak bergeser saat diusap, panah kanan buka dan kiri kembali
 - v2.8 (menunggu uji): perbaikan pilihan kotak aksi/konfirmasi yang kosong; gambar tampilan di img/ (data contoh) dan bagian Tampilan di README
 - v2.9 (menunggu uji, sekaligus v2.8): kotak kelola file/konfirmasi hapus menggantikan menu di layar repo
+- v3.0 (menunggu uji di HP): Hosting GitHub Pages di Web UI dan menu Termux (v3.1: tombol h)
+- v3.3 (menunggu uji): header Web UI, username hanya di halaman utama; di dalam repo nama repo + gembok jika privat

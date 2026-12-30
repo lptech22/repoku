@@ -64,6 +64,7 @@ termux-setup-storage
 - Hapus file atau folder langsung dengan tombol hapus, selalu dengan konfirmasi
 - Upload satu file, beberapa file dan folder sekaligus, atau semua isi folder
 - Web UI bergaya Files iOS 26 (menu **Web UI**, butuh Python): jelajahi, preview file dengan tombol salin, editor layar penuh dengan nomor baris mode desktop yang bisa zoom, warna sintaks, baris tombol simbol, pratinjau dan penampil gambar, satu tombol upload dengan pemilih file Internal (banyak file dan folder sekaligus, ketuk ikon untuk preview), unduh, hapus, ganti nama repo, ubah publik/privat, buat repo, waktu perubahan, jalur folder, file baru, ganti nama, pindah, tekan lama untuk pilih beberapa, unduh folder sebagai ZIP, riwayat dan pulihkan versi, unduh ZIP, preview Markdown, urutkan daftar (A–Z, Z–A, terbaru, terlama), mode terang/gelap, info akun di header, ikon berbeda tiap format file, thumbnail gambar dan video
+- Hosting web statis lewat GitHub Pages (Web UI: tombol ⋯, Termux: ketik **h** di dalam repo). Butuh `index.html`; repo privat butuh GitHub Pro
 - Update langsung dari menu Termux
 
 Saat Web UI aktif, tekan **Enter** atau ketuk link untuk membukanya lagi. **Ctrl+B** memindahkan server ke background; pilih menu **Web UI** lagi untuk **Buka** atau **Hentikan**. **Ctrl+C** menghentikan server. Server background berhenti sendiri saat sesi Termux yang menjalankannya ditutup.
